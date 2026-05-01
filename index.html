@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitLab Pipeline UI</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <section class="section">
+        <div class="container">
+            <h1 class="title">GitLab Pipeline UI</h1>
+            <p class="subtitle is-6 has-text-grey-light mb-5">Trigger GitLab CI pipelines across projects with custom variables</p>
+
+            <!-- Authentication Section -->
+            <div id="authSection" class="box">
+                <h2 class="subtitle">Authentication</h2>
+                <div id="tokenInputSection">
+                    <div class="field">
+                        <label class="label">GitLab Personal Access Token</label>
+                        <div class="control">
+                            <input id="tokenInput" class="input" type="password" placeholder="Enter your GitLab personal access token">
+                        </div>
+                        <p class="help">
+                            Create a token at <a href="${CONFIG.gitlabUrl}/-/profile/personal_access_tokens" target="_blank">GitLab Personal Access Tokens</a> with <code>api</code> scope.
+                        </p>
+                    </div>
+                    <div class="field">
+                        <div class="field is-grouped">
+                            <div class="control">
+                                <button id="saveTokenButton" class="button is-primary">
+                                    <span class="icon">
+                                        <i class="fas fa-check"></i>
+                                    </span>
+                                    <span>Save Token</span>
+                                </button>
+                            </div>
+                            <div class="control">
+                                <label class="checkbox">
+                                    <input type="checkbox" id="rememberToken">
+                                    Remember token (stored in browser)
+                                </label>
+                            </div>
+                        </div>
+                        <p class="help">
+                            <span class="icon-text">
+                                <span class="icon has-text-info">
+                                    <i class="fas fa-info-circle"></i>
+                                </span>
+                                <span>Remembered tokens are encrypted in localStorage. Unchecked tokens are stored only for the current session.</span>
+                            </span>
+                        </p>
+                    </div>
+                </div>
+                <div id="loggedInSection" style="display: none;">
+                    <p>Authenticated as: <strong id="username"></strong></p>
+                    <button id="clearTokenButton" class="button is-danger is-small">
+                        <span class="icon">
+                            <i class="fas fa-trash"></i>
+                        </span>
+                        <span>Clear Token</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Main Application (hidden until authenticated) -->
+            <div id="appSection" style="display: none;">
+
+                <!-- Recent Projects -->
+                <div id="recentProjectsSection" class="box" style="display: none;">
+                    <div class="is-flex is-justify-content-space-between is-align-items-center mb-3">
+                        <h2 class="subtitle mb-0">Recent Projects</h2>
+                        <button id="closeRecentProjects" class="delete"></button>
+                    </div>
+                    <div id="recentProjectsList" class="recent-projects-list"></div>
+                </div>
+
+                <!-- Project Selection -->
+                <div class="box">
+                    <h2 class="subtitle">Select Project</h2>
+                    <div class="field">
+                        <div class="control has-icons-left has-icons-right">
+                            <input id="projectSearch" class="input" type="text" placeholder="Enter GitLab URL, Project ID, or search term...">
+                            <span class="icon is-left">
+                                <i class="fas fa-search"></i>
+                            </span>
+                            <span class="icon is-right" id="searchLoadingIcon" style="display: none;">
+                                <i class="fas fa-spinner fa-pulse"></i>
+                            </span>
+                        </div>
+                        <p class="help">
+                            Try: <code>https://gitlab.pnl.gov/user/project</code>, <code>12345</code>, or <code>my-project-name</code>
+                        </p>
+                    </div>
+                    <div id="projectList" class="project-list"></div>
+                </div>
+
+                <!-- Branch Selection -->
+                <div id="branchSection" class="box" style="display: none;">
+                    <div class="is-flex is-justify-content-space-between is-align-items-center mb-3">
+                        <h2 class="subtitle mb-0">Select Branch</h2>
+                        <span class="tag is-info is-medium" id="branchProjectName"></span>
+                    </div>
+                    <div class="field">
+                        <div class="control">
+                            <div class="select is-fullwidth">
+                                <select id="branchSelect">
+                                    <option value="">Loading branches...</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pipeline Variables -->
+                <div id="variablesSection" class="box" style="display: none;">
+                    <div class="is-flex is-justify-content-space-between is-align-items-center mb-3">
+                        <h2 class="subtitle mb-0">Pipeline Variables</h2>
+                        <span class="tag is-info is-medium" id="variablesProjectName"></span>
+                    </div>
+
+                    <!-- Variable Map Selector -->
+                    <div id="variableMapSelector" class="field" style="display: none;">
+                        <label class="label">Load Variable Configuration</label>
+                        <div class="control">
+                            <div class="select is-fullwidth">
+                                <select id="variableMapSelect">
+                                    <option value="">Select a configuration...</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="variablesList"></div>
+
+                    <button id="addVariableButton" class="button is-small is-primary">
+                        <span class="icon">
+                            <i class="fas fa-plus"></i>
+                        </span>
+                        <span>Add Variable</span>
+                    </button>
+                </div>
+
+                <!-- Trigger Section -->
+                <div id="triggerSection" class="box" style="display: none;">
+                    <h2 class="subtitle">Trigger Pipeline</h2>
+                    <button id="triggerButton" class="button is-success is-large is-fullwidth">
+                        <span class="icon">
+                            <i class="fas fa-rocket"></i>
+                        </span>
+                        <span>Launch Pipeline</span>
+                    </button>
+                    <div id="pipelineResult" class="mt-4" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

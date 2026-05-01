@@ -1,0 +1,43 @@
+// GitLab Pipeline Trigger Configuration
+// Copy this file to config.js and update with your settings
+
+const CONFIG = {
+    // PNL GitLab instance URL
+    gitlabUrl: 'https://gitlab.pnl.gov',
+
+    // Project and Variable Mappings
+    // Map GitLab project IDs to their pipeline variables
+    projects: {
+        // Example project configuration
+        '12345': {
+            name: 'Example Project',
+            variables: {
+                ENVIRONMENT: 'development',
+                VERSION: '1.0.0',
+                DEPLOY_TARGET: 'staging'
+            }
+        },
+        // Add more projects here
+        // '67890': {
+        //     name: 'Another Project',
+        //     variables: {
+        //         BUILD_TYPE: 'release',
+        //         REGION: 'us-west'
+        //     }
+        // }
+    }
+};
+
+// How to find your Project ID:
+// 1. Navigate to your project in GitLab
+// 2. Go to Settings > General
+// 3. The Project ID is shown at the top of the page
+
+// How to create a Personal Access Token:
+// 1. Go to https://gitlab.pnl.gov/-/profile/personal_access_tokens
+// 2. Click "Add new token"
+// 3. Name: "Pipeline Trigger" (or your preferred name)
+// 4. Scopes: Check "api"
+// 5. Click "Create personal access token"
+// 6. Copy the token immediately (you won't be able to see it again)
+// 7. Paste it into the application when prompted
