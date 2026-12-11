@@ -1,0 +1,23 @@
+{
+  "name": "pipeline-ui",
+  "version": "1.0.0",
+  "description": "No-server tooling: GitLab CI pipeline trigger plus browser-side utilities.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "codemirror": "5.65.16",
+    "fomantic-ui-css": "2.9.3",
+    "jquery": "3.6.4",
+    "js-base64": "3.7.7",
+    "node-forge": "^1.4.0"
+  },
+  "devDependencies": {
+    "sass": "^1.101.0",
+    "vite": "^5.4.0"
+  }
+}

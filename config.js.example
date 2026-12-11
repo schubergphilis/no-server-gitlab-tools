@@ -2,8 +2,271 @@
 // Copy this file to config.js and update with your settings
 
 const CONFIG = {
-    // PNL GitLab instance URL
+    // GitLab instance URL. Optional: if omitted, the token page shows a
+    // "GitLab URL" field and remembers the value in localStorage.
     gitlabUrl: 'https://gitlab.pnl.gov',
+
+    // Catalog of known pipeline variables, shown by the "Browse variables" button.
+    // Generated from the gitlab-ci-templates README. Each entry: description,
+    // default (initial value) and optionally values (renders a dropdown).
+    variable_catalog: {
+        "DOTNET_VERSION": {
+            "description": "The dotnet version to use. Used for download docker images with the correct SDK installed. E.g. 6.0",
+            "default": ""
+        },
+        "DEPLOYMENTS": {
+            "description": "A JSON object. Explained further below. For terraform-based pipelines, use .infrastructure.json instead.",
+            "default": ""
+        },
+        "CI_TEMPLATES_BRANCH": {
+            "description": "The branch to use for the gitlab-ci-templates. Use master if unclear",
+            "default": ""
+        },
+        "SONAR_KEY": {
+            "description": "The key of the SonarQube project that contains code quality metrics",
+            "default": "$CI_PROJECT_NAME"
+        },
+        "TEST_PROJECT": {
+            "description": "A comma separated list of directories containing test projects. Ommit the comma for just one test project. For example: PostNL.PWNG.PostbusAanvragen.Infrastructure.Tests,PostNL.PWNG.PostbusAanvragen.Web.Api.Tests or PostNL.PWNG.PostbusAanvragen.Web.Api.Tests",
+            "default": ""
+        },
+        "OCTOPUS_PROJECT": {
+            "description": "When using Octopus deploy; the name of the octopus project",
+            "default": ""
+        },
+        "OCTOPUS_ENV": {
+            "description": "The Octopus environment to deploy to.",
+            "default": "Test"
+        },
+        "ALPINE_VERSION": {
+            "description": "The alpine version to use. Default is empty (latest version)",
+            "default": ""
+        },
+        "RUN_SONARQUBE": {
+            "description": "Set to \"false\" to disable SonarQube analysis",
+            "values": [
+                "true",
+                "false"
+            ],
+            "default": "true"
+        },
+        "RUN_UNITTEST": {
+            "description": "Set to \"true\" to run unit tests (unittest / unittest_localstack)",
+            "values": [
+                "true",
+                "false"
+            ],
+            "default": "true"
+        },
+        "RUN_PIPELINE_ANALYZER": {
+            "description": "When the pipeline fails, trigger pipeline-analyzer for an AI diagnosis of the failed jobs. Set to \"false\" to disable",
+            "values": [
+                "true",
+                "false"
+            ],
+            "default": "true"
+        },
+        "FORCE_RELEASE_LATEST": {
+            "description": "Force a release on the branch you are currently running the pipeline on",
+            "values": [
+                "false",
+                "true"
+            ],
+            "default": "false"
+        },
+        "SKIP_RELEASE_LATEST": {
+            "description": "Skip a release on the branch you are currently running the pipeline on",
+            "values": [
+                "false",
+                "true"
+            ],
+            "default": "false"
+        },
+        "FORCE_BUILD_LATEST": {
+            "description": "Force a build on the branch you are currently running the pipeline on",
+            "values": [
+                "false",
+                "true"
+            ],
+            "default": "false"
+        },
+        "SKIP_BUILD_LATEST": {
+            "description": "Skip a build on the branch you are currently running the pipeline on",
+            "values": [
+                "false",
+                "true"
+            ],
+            "default": "false"
+        },
+        "BUILD_BRANCH": {
+            "description": "Name of the branch(lowercase) where the pipeline should build the docker containers. When set to any it will build on every branch",
+            "default": "develop"
+        },
+        "CUSTOM_DOCKERFILE": {
+            "description": "The location of the Dockerfile when using the generic-container option",
+            "values": [
+                "false",
+                "true"
+            ],
+            "default": "false"
+        },
+        "NONROOT_CONTAINER": {
+            "description": "DEPRECATED: Use the non_root_container property in the infrastructure config instead. Default is empty / false. When set to true, dotnet-api-container or dotnet-web-container created container will run as non-root user",
+            "default": ""
+        },
+        "RELEASE_TYPE": {
+            "description": "The release type of the project. Can be octopus and codedeploy",
+            "values": [
+                "octopus",
+                "codedeploy"
+            ],
+            "default": "octopus"
+        },
+        "TERRAFORM_ARGS": {
+            "description": "Extra arguments passed to terraform plan (e.g. --var-file)",
+            "values": [
+                "false",
+                "true"
+            ],
+            "default": "false"
+        },
+        "TF_FORCE_UNLOCK": {
+            "description": "When set, attempts to detect and clear a stale S3 Terraform state lock before running terraform plan; sources test_stale_s3_tf_lock.sh which exports TF_LOCK_ID and runs force-unlock automatically",
+            "values": [
+                "false",
+                "true"
+            ],
+            "default": "false"
+        },
+        "TERRAFORM_DESTROY": {
+            "description": "Used for Terraform to add a destroy step to the pipeline",
+            "values": [
+                "false",
+                "true"
+            ],
+            "default": "false"
+        },
+        "TF_AUTO_DEPLOY": {
+            "description": "Used for Terraform to automaticelly deploy to the tst environment",
+            "values": [
+                "false",
+                "true"
+            ],
+            "default": "false"
+        },
+        "TF_PROJECT_EXTERNAL": {
+            "description": "When RELEASE_TYPE is codedeploy, set to true if Terraform infra project is external",
+            "values": [
+                "false",
+                "true"
+            ],
+            "default": "false"
+        },
+        "TZ": {
+            "description": "Use if you want to use a different timezone. Example: Europe/Amsterdam",
+            "default": "UTC"
+        },
+        "DEVELOPMENT_ENVIRONMENT": {
+            "description": "Used to dynamically generate a dev Terraform deployment step for codedeploy releases",
+            "values": [
+                "false",
+                "true"
+            ],
+            "default": "false"
+        },
+        "MINISTACK_VERSION": {
+            "description": "Use to indicate the version of the Ministack docker container to use with integration testing. Note that is directly translates to a docker image tag.",
+            "default": "1.4.1-full"
+        },
+        "DOTNET_DEFAULT_RUNTIME": {
+            "description": "Use to specify the runtime architecture of lambda and containers. Valid values are 'linux-x64' and 'linux-arm64'. The infrastructure (terraform) must support the architure",
+            "values": [
+                "linux-x64",
+                "linux-arm64"
+            ],
+            "default": "linux-x64"
+        },
+        "SKIP_IMAGE_BUILD": {
+            "description": "In case of a redeploy of an existing (tagged) version, skip the build and push of immutable images",
+            "values": [
+                "false",
+                "true"
+            ],
+            "default": "false"
+        },
+        "RUN_VULN": {
+            "description": "Run vulnerability scanning checks",
+            "values": [
+                "false",
+                "true"
+            ],
+            "default": "false"
+        },
+        "SKIP_CODEDEPLOY": {
+            "description": "Skip the CodeDeploy deployment step (only applies when RELEASE_TYPE is codedeploy)",
+            "values": [
+                "false",
+                "true"
+            ],
+            "default": "false"
+        },
+        "STRICT_DOCKER_LINT": {
+            "description": "When set, the dockerfile linter will fail the pipeline on lint errors instead of allowing failure",
+            "values": [
+                "true",
+                "false"
+            ],
+            "default": "true"
+        },
+        "TF_STATE_BUCKET": {
+            "description": "S3 bucket name where Terraform state is stored",
+            "default": ""
+        },
+        "TF_STATE_NAME": {
+            "description": "Name of the Terraform state file",
+            "default": "default"
+        },
+        "TF_ROOT": {
+            "description": "Root directory for Terraform files",
+            "default": "terraform"
+        },
+        "IGNORE_TF_DEPRECATION_WARNING": {
+            "description": "Suppress Terraform deprecation warnings during plan/apply",
+            "values": [
+                "true",
+                "false"
+            ],
+            "default": "true"
+        },
+        "DESTROY_DATADOG_MONITOR": {
+            "description": "When set to false, Datadog monitors are preserved during a Terraform destroy",
+            "values": [
+                "false",
+                "true"
+            ],
+            "default": "false"
+        },
+        "SONAR_COVERAGE_EXCLUSIONS": {
+            "description": "Exlude files matching this value from the test coverage metric",
+            "default": "/ClientApp//*,/Connected?Services//*,/SeedData/*,/*Tests*.cs,*testresult*.xml,*opencover*.xml,*.trx,*coverage.cobertura.xml"
+        },
+        "SONAR_EXCLUSIONS": {
+            "description": "Exclude files matching this value from all metrics",
+            "default": "/Migrations/*"
+        },
+        "SONAR_DUPLICATION_EXCLUSIONS": {
+            "description": "Exclude files matching this value from duplicate code metrics",
+            "default": ""
+        },
+        "SONAR_TEST_EXCLUSIONS": {
+            "description": "Exclude files matching this value in the test coverage metric",
+            "default": "*Tests*.cs,*testresult*.xml,*opencover*.xml,*.trx,*coverage.cobertura.xml"
+        },
+        "SONAR_ADDITIONAL_PARAMS": {
+            "description": "Extra arguments passed to sonar-scanner, e.g. -Dsonar.exclusions=src/generated/",
+            "default": ""
+        }
+    },
 
     // Project and Variable Mappings
     // Map GitLab project IDs to their pipeline variables

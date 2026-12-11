@@ -1,0 +1,10 @@
+services:
+  pipeline-ui:
+    image: nginx:1.31-alpine
+    ports:
+      - "8080:80"
+    # Serve the built bundle. Run `npm run build` first to populate ./dist.
+    volumes:
+      - ./dist:/usr/share/nginx/html:ro
+    restart: unless-stopped
+

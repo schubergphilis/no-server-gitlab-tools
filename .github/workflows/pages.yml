@@ -1,0 +1,53 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      # config.js is gitignored and loaded at runtime. Use the CONFIG_JS secret if set,
+      # otherwise ship an empty config (every field is optional; the GitLab URL is
+      # asked for on the token page).
+      - name: Write config.js
+        env:
+          CONFIG_JS: ${{ secrets.CONFIG_JS }}
+        run: |
+          if [ -n "$CONFIG_JS" ]; then
+            printf '%s' "$CONFIG_JS" > public/config.js
+          else
+            echo 'const CONFIG = {};' > public/config.js
+          fi
+      - run: npm run build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

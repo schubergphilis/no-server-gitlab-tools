@@ -3,162 +3,366 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GitLab Pipeline UI</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="styles.css">
+    <title>No-server Gitlab Tools</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
 </head>
 <body>
-    <section class="section">
-        <div class="container">
-            <h1 class="title">GitLab Pipeline UI</h1>
-            <p class="subtitle is-6 has-text-grey-light mb-5">Trigger GitLab CI pipelines across projects with custom variables</p>
+    <div class="ui container">
+        <h1 class="ui header">
+            No-server Gitlab Tools
+            <div class="sub header">Just local Javascript, browser storage, serverless, no option for data exfiltration</div>
+        </h1>
 
-            <!-- Authentication Section -->
-            <div id="authSection" class="box">
-                <h2 class="subtitle">Authentication</h2>
-                <div id="tokenInputSection">
-                    <div class="field">
-                        <label class="label">GitLab Personal Access Token</label>
-                        <div class="control">
-                            <input id="tokenInput" class="input" type="password" placeholder="Enter your GitLab personal access token">
-                        </div>
-                        <p class="help">
-                            Create a token at <a href="${CONFIG.gitlabUrl}/-/profile/personal_access_tokens" target="_blank">GitLab Personal Access Tokens</a> with <code>api</code> scope.
-                        </p>
+        <div class="ui top attached tabular menu">
+            <a class="item active" data-tab="auth">
+                <i class="key icon"></i>
+                Authentication
+            </a>
+            <a class="item disabled" data-tab="pipeline" id="pipelineTab">
+                <i class="rocket icon"></i>
+                Pipeline
+            </a>
+            <a class="item disabled" data-tab="info" id="infoTab">
+                <i class="info circle icon"></i>
+                Project Info
+            </a>
+            <a class="item" data-tab="json" id="jsonTab">
+                <i class="code icon"></i>
+                JSON
+            </a>
+            <a class="item" data-tab="base64" id="base64Tab">
+                <i class="exchange icon"></i>
+                Base64
+            </a>
+            <a class="item" data-tab="cert" id="certTab">
+                <i class="certificate icon"></i>
+                Certificate
+            </a>
+        </div>
+
+        <!-- Authentication Tab -->
+        <div class="ui bottom attached active tab segment" data-tab="auth">
+            <div id="tokenInputSection">
+                <p>
+                    Authentication is only needed for the <strong>Pipeline</strong> and <strong>Project Info</strong> tabs,
+                    which talk to GitLab on your behalf. Paste a <strong>GitLab Personal Access Token</strong> below &mdash;
+                    it must include the <code>api</code> scope so this app can list projects, fetch branches, and trigger pipelines.
+                    The other tabs (JSON, Base64, Certificate) work entirely in your browser and do not need a token.
+                </p>
+                <div class="ui form" style="margin-top: 1rem;">
+                    <!-- Only shown when config.js does not define gitlabUrl -->
+                    <div class="field" id="gitlabUrlField" style="display: none;">
+                        <label>GitLab URL</label>
+                        <input id="gitlabUrlInput" type="url" placeholder="https://gitlab.example.com">
                     </div>
                     <div class="field">
-                        <div class="field is-grouped">
-                            <div class="control">
-                                <button id="saveTokenButton" class="button is-primary">
-                                    <span class="icon">
-                                        <i class="fas fa-check"></i>
-                                    </span>
-                                    <span>Save Token</span>
-                                </button>
-                            </div>
-                            <div class="control">
-                                <label class="checkbox">
-                                    <input type="checkbox" id="rememberToken">
-                                    Remember token (stored in browser)
-                                </label>
-                            </div>
-                        </div>
-                        <p class="help">
-                            <span class="icon-text">
-                                <span class="icon has-text-info">
-                                    <i class="fas fa-info-circle"></i>
-                                </span>
-                                <span>Remembered tokens are encrypted in localStorage. Unchecked tokens are stored only for the current session.</span>
-                            </span>
-                        </p>
+                        <label>GitLab Personal Access Token</label>
+                        <input id="tokenInput" type="password" placeholder="Enter your GitLab personal access token">
                     </div>
-                </div>
-                <div id="loggedInSection" style="display: none;">
-                    <p>Authenticated as: <strong id="username"></strong></p>
-                    <button id="clearTokenButton" class="button is-danger is-small">
-                        <span class="icon">
-                            <i class="fas fa-trash"></i>
-                        </span>
-                        <span>Clear Token</span>
+                    <div class="field">
+                        <div class="ui checkbox">
+                            <input type="checkbox" id="rememberToken">
+                            <label>Remember token (stored in browser)</label>
+                        </div>
+                    </div>
+                    <button id="saveTokenButton" class="ui primary button">
+                        <i class="check icon"></i>
+                        Save Token
                     </button>
+                </div>
+                <div id="tokenError" class="ui error message" style="display: none; margin-top: 1rem;">
+                    <i class="times circle icon"></i>
+                    Token is invalid or has expired. Check that it has <code>api</code> scope.
+                </div>
+                <div class="ui info message" style="margin-top: 1rem;">
+                    <i class="info circle icon"></i>
+                    Remembered tokens are obfuscated in localStorage. Unchecked tokens are stored only for the current session.
+                    Create a token at <a id="tokenCreateLink" href="#" target="_blank">GitLab Personal Access Tokens</a> with <code>api</code> scope.
+                </div>
+            </div>
+            <div id="loggedInSection" style="display: none;">
+                <p>Authenticated as: <strong id="username"></strong></p>
+                <button id="clearTokenButton" class="ui red small button" style="margin-top: 0.5rem;">
+                    <i class="trash icon"></i>
+                    Clear Token
+                </button>
+            </div>
+        </div>
+
+        <!-- Pipeline Tab -->
+        <div class="ui bottom attached tab segment" data-tab="pipeline">
+
+            <!-- Recent Projects -->
+            <div id="recentProjectsSection" style="display: none;">
+                <div class="ui segment">
+                    <div class="section-header">
+                        <h4 class="ui header" style="margin: 0;">Recent Projects</h4>
+                        <button id="closeRecentProjects" class="ui mini icon button">
+                            <i class="times icon"></i>
+                        </button>
+                    </div>
+                    <div id="recentProjectsList" class="recent-projects-list" style="margin-top: 0.75rem;"></div>
                 </div>
             </div>
 
-            <!-- Main Application (hidden until authenticated) -->
-            <div id="appSection" style="display: none;">
-
-                <!-- Recent Projects -->
-                <div id="recentProjectsSection" class="box" style="display: none;">
-                    <div class="is-flex is-justify-content-space-between is-align-items-center mb-3">
-                        <h2 class="subtitle mb-0">Recent Projects</h2>
-                        <button id="closeRecentProjects" class="delete"></button>
-                    </div>
-                    <div id="recentProjectsList" class="recent-projects-list"></div>
-                </div>
-
-                <!-- Project Selection -->
-                <div class="box">
-                    <h2 class="subtitle">Select Project</h2>
+            <!-- Project Selection -->
+            <div class="ui segment">
+                <h4 class="ui header">Select Project</h4>
+                <div class="ui form">
                     <div class="field">
-                        <div class="control has-icons-left has-icons-right">
-                            <input id="projectSearch" class="input" type="text" placeholder="Enter GitLab URL, Project ID, or search term...">
-                            <span class="icon is-left">
-                                <i class="fas fa-search"></i>
-                            </span>
-                            <span class="icon is-right" id="searchLoadingIcon" style="display: none;">
-                                <i class="fas fa-spinner fa-pulse"></i>
-                            </span>
+                        <div class="ui left icon input" id="projectSearchWrapper" style="width: 100%;">
+                            <input id="projectSearch" type="text" placeholder="Enter GitLab URL, Project ID, or search term...">
+                            <i class="search icon"></i>
                         </div>
-                        <p class="help">
-                            Try: <code>https://gitlab.pnl.gov/user/project</code>, <code>12345</code>, or <code>my-project-name</code>
-                        </p>
+                        <small class="field-hint">Try: <code>https://gitlab.pnl.gov/user/project</code>, <code>12345</code>, or <code>my-project-name</code></small>
                     </div>
-                    <div id="projectList" class="project-list"></div>
                 </div>
+                <div id="projectList" class="project-list"></div>
+            </div>
 
-                <!-- Branch Selection -->
-                <div id="branchSection" class="box" style="display: none;">
-                    <div class="is-flex is-justify-content-space-between is-align-items-center mb-3">
-                        <h2 class="subtitle mb-0">Select Branch</h2>
-                        <span class="tag is-info is-medium" id="branchProjectName"></span>
-                    </div>
+            <!-- Branch Selection -->
+            <div id="branchSection" class="ui segment" style="display: none;">
+                <div class="section-header">
+                    <h4 class="ui header" style="margin: 0;">Select Branch / Tag</h4>
+                    <span class="ui info label" id="branchProjectName"></span>
+                </div>
+                <div class="ui form" style="margin-top: 1rem;">
                     <div class="field">
-                        <div class="control">
-                            <div class="select is-fullwidth">
-                                <select id="branchSelect">
-                                    <option value="">Loading branches...</option>
-                                </select>
-                            </div>
-                        </div>
+                        <select id="branchSelect">
+                            <option value="">Loading branches...</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pipeline Variables -->
+            <div id="variablesSection" class="ui segment" style="display: none;">
+                <div class="section-header">
+                    <h4 class="ui header" style="margin: 0;">Pipeline Variables</h4>
+                    <span class="ui info label" id="variablesProjectName"></span>
+                </div>
+
+                <div id="variableMapSelector" class="ui form" style="display: none; margin-top: 1rem;">
+                    <div class="field">
+                        <label>Load Preset Variable Configuration</label>
+                        <select id="variableMapSelect">
+                            <option value="">Select a configuration...</option>
+                        </select>
                     </div>
                 </div>
 
-                <!-- Pipeline Variables -->
-                <div id="variablesSection" class="box" style="display: none;">
-                    <div class="is-flex is-justify-content-space-between is-align-items-center mb-3">
-                        <h2 class="subtitle mb-0">Pipeline Variables</h2>
-                        <span class="tag is-info is-medium" id="variablesProjectName"></span>
-                    </div>
+                <div id="variablesList" class="ui form" style="margin-top: 1rem; min-height: 60px;"></div>
 
-                    <!-- Variable Map Selector -->
-                    <div id="variableMapSelector" class="field" style="display: none;">
-                        <label class="label">Load Variable Configuration</label>
-                        <div class="control">
-                            <div class="select is-fullwidth">
-                                <select id="variableMapSelect">
-                                    <option value="">Select a configuration...</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div id="variablesList"></div>
-
-                    <button id="addVariableButton" class="button is-small is-primary">
-                        <span class="icon">
-                            <i class="fas fa-plus"></i>
-                        </span>
-                        <span>Add Variable</span>
+                <div class="variable-actions">
+                    <button id="addVariableButton" class="ui small primary button">
+                        <i class="plus icon"></i>
+                        Add Variable
                     </button>
+                    <button id="browseCatalogButton" class="ui small button" style="display: none;">
+                        <i class="book icon"></i>
+                        Browse variables
+                    </button>
+                    <span id="optionButtons"></span>
                 </div>
+            </div>
 
-                <!-- Trigger Section -->
-                <div id="triggerSection" class="box" style="display: none;">
-                    <h2 class="subtitle">Trigger Pipeline</h2>
-                    <button id="triggerButton" class="button is-success is-large is-fullwidth">
-                        <span class="icon">
-                            <i class="fas fa-rocket"></i>
-                        </span>
-                        <span>Launch Pipeline</span>
-                    </button>
-                    <div id="pipelineResult" class="mt-4" style="display: none;"></div>
+            <!-- Variable catalog modal -->
+            <div id="catalogModal" class="ui modal">
+                <div class="header">Browse pipeline variables</div>
+                <div class="scrolling content">
+                    <div class="ui fluid icon input" style="margin-bottom: 1rem;">
+                        <input type="text" id="catalogFilter" placeholder="Filter by name or description..." autocomplete="off">
+                        <i class="search icon"></i>
+                    </div>
+                    <div id="catalogList" class="catalog-list"></div>
+                </div>
+                <div class="actions">
+                    <div class="ui cancel button">Cancel</div>
+                    <div id="catalogAddButton" class="ui primary disabled button">Add variable</div>
+                </div>
+            </div>
+
+            <!-- Trigger Section -->
+            <div id="triggerSection" class="ui segment" style="display: none;">
+                <h4 class="ui header">Trigger Pipeline</h4>
+                <button id="triggerButton" class="ui fluid large green button">
+                    <i class="rocket icon"></i>
+                    Launch Pipeline
+                </button>
+                <div id="pipelineResult" style="display: none; margin-top: 1rem;"></div>
+            </div>
+        </div>
+
+        <!-- JSON Tab -->
+        <div class="ui bottom attached tab segment" data-tab="json">
+            <div class="ui segment">
+                <h4 class="ui header">
+                    JSON Formatter
+                    <div class="sub header"></div>
+                </h4>
+                <div class="ui form" style="margin-top: 1rem;">
+                    <div class="field">
+                        <textarea id="jsonInput" placeholder="Paste JSON here..." spellcheck="false"></textarea>
+                    </div>
+                    <div id="jsonError" class="ui error message" style="display: none;"></div>
+                    <div class="json-actions">
+                        <button id="jsonFormatButton" class="ui primary button">
+                            <i class="magic icon"></i>
+                            Format
+                        </button>
+                        <button id="jsonMinifyButton" class="ui button">
+                            <i class="compress icon"></i>
+                            Minify
+                        </button>
+                        <button id="jsonStringifyButton" class="ui button">
+                            <i class="quote right icon"></i>
+                            Stringify
+                        </button>
+                        <button id="jsonCopyButton" class="ui button">
+                            <i class="copy icon"></i>
+                            Copy
+                        </button>
+                        <button id="jsonClearButton" class="ui basic red button">
+                            <i class="trash icon"></i>
+                            Clear
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
-    </section>
 
-    <script src="config.js"></script>
-    <script src="app.js"></script>
+        <!-- Base64 Tab -->
+        <div class="ui bottom attached tab segment" data-tab="base64">
+            <div class="ui segment">
+                <h4 class="ui header">
+                    Base64
+                    <div class="sub header">Encode or decode text.</div>
+                </h4>
+                <div class="ui form" style="margin-top: 1rem;">
+                    <div class="field">
+                        <textarea id="base64Input" class="base64-textarea" rows="14" placeholder="Paste text or base64 here..." spellcheck="false"></textarea>
+                    </div>
+                    <div id="base64Error" class="ui error message" style="display: none;"></div>
+                    <div class="json-actions">
+                        <button id="base64EncodeButton" class="ui primary button">
+                            <i class="lock icon"></i>
+                            Encode
+                        </button>
+                        <button id="base64DecodeButton" class="ui button">
+                            <i class="unlock icon"></i>
+                            Decode
+                        </button>
+                        <button id="base64CopyButton" class="ui button">
+                            <i class="copy icon"></i>
+                            Copy
+                        </button>
+                        <button id="base64ClearButton" class="ui basic red button">
+                            <i class="trash icon"></i>
+                            Clear
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Certificate Tab -->
+        <div class="ui bottom attached tab segment" data-tab="cert">
+            <div class="ui segment">
+                <h4 class="ui header">
+                    Certificate Inspector
+                    <div class="sub header">Paste one or more PEM-formatted X.509 certificates. Parsed locally with node-forge.</div>
+                </h4>
+                <div class="ui form" style="margin-top: 1rem;">
+                    <div class="field">
+                        <textarea id="certInput" placeholder="-----BEGIN CERTIFICATE-----&#10;...&#10;-----END CERTIFICATE-----" spellcheck="false"></textarea>
+                    </div>
+                    <div id="certError" class="ui error message" style="display: none;"></div>
+                    <div class="json-actions">
+                        <button id="certParseButton" class="ui primary button">
+                            <i class="search icon"></i>
+                            Parse
+                        </button>
+                        <button id="certClearButton" class="ui basic red button">
+                            <i class="trash icon"></i>
+                            Clear
+                        </button>
+                    </div>
+                    <div id="certResults" class="cert-results"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info Tab -->
+        <div class="ui bottom attached tab segment" data-tab="info">
+
+            <!-- Project Search -->
+            <div>
+            <div class="ui segment">
+                <h4 class="ui header">Select Project</h4>
+                <div class="ui form">
+                    <div class="field">
+                        <div class="ui left icon input" id="infoProjectSearchWrapper" style="width: 100%;">
+                            <input id="infoProjectSearch" type="text" placeholder="Enter GitLab URL, Project ID, or search term...">
+                            <i class="search icon"></i>
+                        </div>
+                        <small class="field-hint">Try: <code>https://gitlab.pnl.gov/user/project</code>, <code>12345</code>, or <code>my-project-name</code></small>
+                    </div>
+                </div>
+                <div id="infoProjectList" class="project-list"></div>
+            </div>
+            </div>
+
+            <!-- Project Info Display -->
+            <div id="infoDisplay" class="ui segment" style="display: none;">
+                <div class="section-header">
+                    <h4 class="ui header" style="margin: 0;">
+                        <a id="infoProjectLink" href="#" target="_blank"></a>
+                        <div class="sub header" id="infoProjectPath"></div>
+                    </h4>
+                    <span class="ui grey label" id="infoProjectId"></span>
+                </div>
+                <div id="infoLoading" class="ui loading segment" style="min-height: 80px; display: none;"></div>
+                <div id="infoError" class="ui error message" style="display: none;"></div>
+                <div id="infoDetails" style="display: none; margin-top: 1rem;">
+                    <div class="section-header info-row">
+                        <span>CI/CD Variables</span>
+                        <a id="infoCicdLink" href="#" target="_blank" class="ui tiny blue basic button">
+                            Open settings <i class="external link icon"></i>
+                        </a>
+                    </div>
+                    <div class="section-header info-row">
+                        <span>CI/CD Enabled</span>
+                        <span id="infoCicdEnabled"></span>
+                    </div>
+                    <div class="section-header info-row">
+                        <span>Last Pipeline</span>
+                        <span id="infoLastPipeline"></span>
+                    </div>
+                    <div class="section-header info-row">
+                        <span>Terraform States</span>
+                        <span id="infoTerraform"></span>
+                    </div>
+                    <div class="info-row-block">
+                        <div class="info-row-label">Branches</div>
+                        <div id="infoBranches" class="info-list"></div>
+                    </div>
+                    <div class="info-row-block">
+                        <div class="info-row-label">Recent Commits</div>
+                        <div id="infoCommits" class="info-list"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Runtime config: a plain (non-bundled) global loaded from public/config.js.
+         Operators can also drop their own config.js next to index.html in dist/. -->
+    <script src="/config.js"></script>
+    <!-- App entry. Vite resolves and bundles this module graph (src/). -->
+    <script type="module" src="/src/main.js"></script>
 </body>
 </html>

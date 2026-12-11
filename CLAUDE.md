@@ -4,26 +4,32 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-A static JavaScript web application for triggering GitLab CI pipelines across multiple projects with custom variables. Built for a PNL GitLab instance. Entirely client-side with no backend.
+A client-side JavaScript web application, built for a PNL GitLab instance. Its main feature triggers GitLab CI pipelines across multiple projects with custom variables; it also bundles browser-side utilities (JSON formatter, Base64 encode/decode, X.509 certificate inspector). There is no backend — all logic runs in the browser.
+
+The app is bundled with **Vite**. Third-party libraries (jQuery, Fomantic UI, CodeMirror 5, js-base64, node-forge) are installed from npm and bundled locally — nothing is fetched from a CDN at runtime. The only file loaded outside the bundle is `config.js` (see below).
 
 ## Development Commands
 
 ```bash
-# Serve locally
-python3 -m http.server 8000
-# or
-npx serve .
+npm install      # first time only
+npm run dev      # Vite dev server with HMR (default http://localhost:5173)
+npm run build    # produce a self-contained dist/
+npm run preview  # serve the built dist/ locally
 ```
 
-Open `http://localhost:8000` in the browser.
+`docker-compose.yml` serves the built `dist/` via nginx on port 8080; run `npm run build` first. See `README.md` for the full build/deploy flow.
 
 ## File Structure
 
-- `index.html` — Single-page UI, loads `config.js` then `app.js` at the bottom of `<body>`
-- `app.js` — All application logic: auth, API calls, state management, UI rendering
-- `config.js` — Instance-specific config (gitignored); copy from `config.js.example`
-- `config.js.example` — Template for new deployments
-- `styles.css` — Custom styles supplementing Bulma CSS (loaded from CDN)
+- `index.html` — Single-page UI. Loads `/config.js` (classic script) then `/app.js` (ES module) at the bottom of `<body>`; Vite injects the bundled assets.
+- `app.js` — All application logic: auth, API calls, state management, UI rendering. Starts by importing `vendor.js` and `styles.scss`.
+- `vendor.js` — Imports the npm third-party libs and re-exposes them as the globals `app.js` expects (`$`, `CodeMirror`, `Base64`, `forge`).
+- `jquery-setup.js` — Puts jQuery on `window` before Fomantic UI loads (Fomantic attaches its plugins to the global jQuery).
+- `config.js` — Instance-specific config (gitignored). Lives in `public/config.js` so Vite serves it in dev and copies it verbatim into `dist/` (not bundled), so it can be edited without rebuilding.
+- `config.js.example` — Template for new deployments (copy to `public/config.js`).
+- `styles.scss` — Custom dark-theme styles supplementing Fomantic UI. Uses CSS custom properties for the theme palette; compiled by Vite (`sass`).
+- `package.json` / `vite.config.js` — Build tooling and pinned dependency versions.
+- `dist/` — Build output (gitignored); what gets deployed.
 
 ## Architecture
 
@@ -65,6 +71,8 @@ Variable values can be a **string** (text input) or an **array** (rendered as a 
 After a successful pipeline trigger, the current variable state is saved to `localStorage` keyed as `project_vars_<projectId>` and auto-loaded on next project selection.
 
 ## Configuration Format
+
+`gitlabUrl` is optional. When absent, `src/auth.js` shows a "GitLab URL" field on the token page, stores it in `localStorage` (`gitlab_url`) and writes it into `CONFIG.gitlabUrl` at runtime, so the rest of the app is unchanged.
 
 ```js
 const CONFIG = {

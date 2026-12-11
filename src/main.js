@@ -1,0 +1,26 @@
+// Vibe coded. I try not to touch anything and convince Claude and Copilot to fix everything for me.
+//
+// Entry point. Imports the bundled vendor libs + styles, then wires each
+// feature module on DOMContentLoaded. Each module owns its own event wiring
+// via an init*() function; there is no single setupEventListeners anymore.
+import './vendor.js';
+import './styles.scss';
+
+import { initTabs } from './ui.js';
+import { initAuth, checkAuthentication } from './auth.js';
+import { initProjects } from './projects.js';
+import { initPipeline } from './pipeline.js';
+import { initJson } from './tools-json.js';
+import { initBase64 } from './tools-base64.js';
+import { initCert } from './tools-cert.js';
+
+document.addEventListener('DOMContentLoaded', () => {
+    initTabs();
+    initAuth();
+    initProjects();
+    initPipeline();
+    initJson();
+    initBase64();
+    initCert();
+    checkAuthentication();
+});

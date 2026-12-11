@@ -1,6 +1,6 @@
-# GitLab Pipeline Trigger
+# Tools
 
-A static web application for triggering GitLab CI pipelines across multiple projects with custom variables. Built for PNL GitLab instance.
+No-server tooling. Includes a GitLab CI pipeline trigger plus assorted browser-side utilities (JSON formatter, Base64 encoder/decoder).
 
 ## Features
 
@@ -23,12 +23,15 @@ A static web application for triggering GitLab CI pipelines across multiple proj
 
 2. **Configure the Application**
    ```bash
-   cp config.js.example config.js
+   cp config.js.example public/config.js
    ```
 
-   Edit `config.js` and update:
+   Edit `public/config.js` and update:
    - `gitlabUrl` - Verify it matches your PNL GitLab instance
-   - `projects` - Add your project IDs and variables
+   - `variable_maps` - Add your named variable sets (see `CLAUDE.md` for the format)
+
+   `config.js` is loaded at runtime as a plain global and is **not** bundled, so
+   you can change it without rebuilding. It is gitignored.
 
 3. **Find Project IDs**
    - Navigate to your project in GitLab
@@ -37,29 +40,57 @@ A static web application for triggering GitLab CI pipelines across multiple proj
 
 ## Running Locally
 
-Start a local web server:
+Install dependencies once, then start the Vite dev server:
 
 ```bash
-# Python 3
-python3 -m http.server 8000
-
-# Node.js
-npx serve .
-
-# PHP
-php -S localhost:8000
+npm install
+npm run dev
 ```
 
-Open your browser to `http://localhost:8000`
+Open your browser to the URL Vite prints (default `http://localhost:5173`). The
+dev server hot-reloads on changes and serves `public/config.js` at `/config.js`.
+
+## Building a Production Bundle (`dist/`)
+
+The app uses [Vite](https://vitejs.dev/). All third-party libraries (jQuery,
+Fomantic UI, CodeMirror, js-base64, node-forge) are installed from npm and
+bundled locally — nothing is fetched from a CDN at runtime.
+
+```bash
+npm install      # first time only
+npm run build    # outputs a self-contained dist/
+```
+
+This produces a `dist/` directory containing:
+
+- `index.html` with hashed, minified JS/CSS asset references
+- `assets/` — the bundled app code, vendored libraries, CSS, and icon fonts
+- `config.js` — copied verbatim from `public/config.js` (not bundled)
+
+To preview the production build locally before deploying:
+
+```bash
+npm run preview
+```
+
+### Configuring the deployed bundle
+
+Because `config.js` is copied as-is and loaded at runtime, you can point an
+existing `dist/` at a different GitLab instance (or change variable maps)
+**without rebuilding** — just edit/replace `dist/config.js`. If you build on a
+machine that has no `public/config.js`, drop your `config.js` into `dist/`
+after the build instead.
 
 ## Deployment
 
-This is a static application - deploy the files to any web server:
+Build with `npm run build`, then deploy the contents of **`dist/`** to any
+static web server:
 
-- GitHub Pages
-- GitLab Pages
+- GitHub Pages / GitLab Pages
 - Nginx/Apache
 - Any CDN or static hosting service
+- Docker — `docker compose up` serves `dist/` via nginx on port 8080 (see
+  `docker-compose.yml`); run `npm run build` first
 
 **Important:** The application works anywhere - no callback URL configuration needed!
 

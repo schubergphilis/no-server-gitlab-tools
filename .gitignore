@@ -1,5 +1,13 @@
 # Configuration file with sensitive data
 config.js
+public/config.js
+
+# npm auth (CodeArtifact token)
+.npmrc
+
+# Build output and dependencies
+dist/
+node_modules/
 
 # OS files
 .DS_Store
@@ -14,3 +22,4 @@ Thumbs.db
 
 # Logs
 *.log
+.claude
