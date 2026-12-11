@@ -95,6 +95,10 @@
                     <i class="exchange icon"></i>
                     Migrate storage
                 </button>
+                <button class="ui small basic button export-storage-button" style="margin-top: 1rem;">
+                    <i class="upload icon"></i>
+                    Export storage
+                </button>
                 <div id="migrateSection" class="ui form" style="display: none; margin-top: 1rem;">
                     <div class="field">
                         <label>Paste the localStorage JSON exported from another copy of this page</label>
@@ -112,6 +116,10 @@
                 <button id="clearTokenButton" class="ui red small button" style="margin-top: 0.5rem;">
                     <i class="trash icon"></i>
                     Clear Token
+                </button>
+                <button class="ui small basic button export-storage-button" style="margin-top: 0.5rem;">
+                    <i class="upload icon"></i>
+                    Export storage
                 </button>
             </div>
         </div>
@@ -225,7 +233,7 @@
             <div class="ui segment">
                 <h4 class="ui header">
                     JSON Formatter
-                    <div class="sub header"></div>
+                    <div class="sub header">Format, minify or stringify JSON. Everything stays in your browser.</div>
                 </h4>
                 <div class="ui form" style="margin-top: 1rem;">
                     <div class="field">
