@@ -50,6 +50,54 @@ body > .ui.container {
     box-sizing: border-box;
 }
 
+/* Page title on the left, logged-in user on the right. */
+.page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+
+    > .ui.header {
+        margin: 0 0 1rem;
+    }
+}
+
+.user-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-shrink: 0;
+    margin-top: 0.25rem;
+    padding: 0.3rem 0.8rem 0.3rem 0.3rem;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    text-decoration: none;
+
+    &:hover {
+        background: var(--bg-hover);
+        border-color: var(--border-strong);
+    }
+
+    span {
+        color: var(--text);
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .user-avatar {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    i.icon {
+        margin: 0 0 0 0.3rem;
+        color: var(--text-muted);
+    }
+}
+
 .ui.container,
 .ui.header,
 p, label, span, div {
