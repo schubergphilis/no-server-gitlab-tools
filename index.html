@@ -83,6 +83,21 @@
                     Remembered tokens are obfuscated in localStorage. Unchecked tokens are stored only for the current session.
                     Create a token at <a id="tokenCreateLink" href="#" target="_blank">GitLab Personal Access Tokens</a> with <code>api</code> scope.
                 </div>
+                <button id="migrateToggleButton" class="ui small basic button" style="margin-top: 1rem;">
+                    <i class="exchange icon"></i>
+                    Migrate storage
+                </button>
+                <div id="migrateSection" class="ui form" style="display: none; margin-top: 1rem;">
+                    <div class="field">
+                        <label>Paste the localStorage JSON exported from another copy of this page</label>
+                        <textarea id="migrateInput" rows="8" placeholder='{"project_vars_123": "...", "recentProjects": "..."}'></textarea>
+                    </div>
+                    <button id="migrateImportButton" class="ui primary small button">
+                        <i class="download icon"></i>
+                        Import
+                    </button>
+                    <div id="migrateMessage" class="ui message" style="display: none; margin-top: 1rem;"></div>
+                </div>
             </div>
             <div id="loggedInSection" style="display: none;">
                 <p>Authenticated as: <strong id="username"></strong></p>

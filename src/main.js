@@ -8,6 +8,7 @@ import './styles.scss';
 
 import { initTabs } from './ui.js';
 import { initAuth, checkAuthentication } from './auth.js';
+import { initMigrate } from './migrate.js';
 import { initProjects } from './projects.js';
 import { initPipeline } from './pipeline.js';
 import { initJson } from './tools-json.js';
@@ -17,6 +18,7 @@ import { initCert } from './tools-cert.js';
 document.addEventListener('DOMContentLoaded', () => {
     initTabs();
     initAuth();
+    initMigrate();
     initProjects();
     initPipeline();
     initJson();
