@@ -723,6 +723,45 @@ code {
     }
 }
 
+/* Variables-passed overview inside a launch entry */
+.pipeline-vars {
+    margin-top: 0.5rem;
+    font-size: 0.9em;
+
+    summary {
+        cursor: pointer;
+        opacity: 0.85;
+        user-select: none;
+    }
+}
+
+.pipeline-vars-table {
+    margin-top: 0.4rem;
+    border-collapse: collapse;
+    width: 100%;
+
+    td {
+        padding: 0.15rem 0.6rem 0.15rem 0;
+        vertical-align: top;
+        border: 0;
+    }
+
+    .pipeline-vars-key {
+        white-space: nowrap;
+    }
+
+    .pipeline-vars-value {
+        font-family: var(--font-mono);
+        word-break: break-all;
+    }
+}
+
+.pipeline-vars-empty {
+    margin-top: 0.4rem;
+    font-size: 0.9em;
+    opacity: 0.85;
+}
+
 .pipeline-message--cancelled {
     background: #2a2a2a !important;
     color: #a0a0aa !important;

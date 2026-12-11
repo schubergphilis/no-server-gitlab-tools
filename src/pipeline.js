@@ -1,6 +1,6 @@
 import { state } from './state.js';
 import { gitlabAPI, gitlabAPIAll } from './api.js';
-import { byId, on } from './dom.js';
+import { byId, on, escapeHtml } from './dom.js';
 
 // CONFIG is a runtime global provided by public/config.js.
 
@@ -464,6 +464,25 @@ function parseApiError(response, data) {
     return `HTTP ${response.status} ${response.statusText}`;
 }
 
+// Collapsible overview of the variables sent with a launch. Open for the
+// newest launch; markEntryStale() collapses it when a newer one arrives.
+function renderPassedVariables(variables) {
+    if (variables.length === 0) {
+        return '<p class="pipeline-vars-empty">No variables passed.</p>';
+    }
+    const rows = variables.map(({ key, value, viaCicd }) => `
+        <tr>
+            <td class="pipeline-vars-key"><code>${escapeHtml(key)}</code></td>
+            <td class="pipeline-vars-value">${value === '' ? '<em>(empty)</em>' : escapeHtml(value)}</td>
+            <td>${viaCicd ? '<span class="ui mini label">CI/CD</span>' : ''}</td>
+        </tr>`).join('');
+    return `
+        <details class="pipeline-vars" open>
+            <summary>Variables passed (${variables.length})</summary>
+            <table class="pipeline-vars-table"><tbody>${rows}</tbody></table>
+        </details>`;
+}
+
 async function triggerPipeline() {
     if (!state.selectedProject || !state.selectedBranch) return;
 
@@ -476,6 +495,9 @@ async function triggerPipeline() {
     const projectId = state.selectedProject.id;
     const cicdKeys = [...state.cicdVariables].filter(k => Object.prototype.hasOwnProperty.call(state.variables, k));
     const createdCicdKeys = [];
+    // Snapshot of what is being sent; state.variables can change after launch.
+    const passedVariables = Object.entries(state.variables)
+        .map(([key, value]) => ({ key, value, viaCicd: state.cicdVariables.has(key) }));
 
     try {
         // Split variables into inline and CI/CD-injected
@@ -548,6 +570,7 @@ async function triggerPipeline() {
             <div class="ui success message pipeline-message">
                 <p><strong class="pipeline-status-text">Launched</strong></p>
                 ${cicdNote}
+                ${renderPassedVariables(passedVariables)}
                 <div class="pipeline-actions" style="margin-top: 0.5rem; display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
                     <a href="${pipelineData.web_url}" target="_blank" class="ui small primary button">
                         <i class="external link alternate icon"></i>
@@ -633,6 +656,8 @@ function applyStatusToEntry(entry, status) {
 
 function markEntryStale(entry) {
     entry.classList.add('stale');
+    const vars = entry.querySelector('.pipeline-vars');
+    if (vars) vars.open = false;
     const cancelBtn = entry.querySelector('.pipeline-cancel-btn');
     if (cancelBtn) cancelBtn.style.display = 'none';
     if (entry._stopPolling) {

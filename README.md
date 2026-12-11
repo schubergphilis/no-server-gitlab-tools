@@ -1,56 +1,46 @@
-# 🚀 Serverless GitLab Pipeline UI
+# A No-server GitLab Tools
 
-[![Deploy to GitHub Pages](https://github.com/schubergphilis/serverless-gitlab-pipeline-ui/actions/workflows/pages.yml/badge.svg)](https://github.com/schubergphilis/serverless-gitlab-pipeline-ui/actions/workflows/pages.yml)
-![No backend](https://img.shields.io/badge/backend-none-brightgreen)
-![Built with Vite](https://img.shields.io/badge/built%20with-Vite-646cff)
+**Trigger GitLab CI pipelines with custom variables, straight from your browser. No server, no database, no chance to leak data.**
 
-**Trigger GitLab CI pipelines with custom variables, straight from your browser. No server, no database, no OAuth app.**
+**Current URL:** https://schubergphilis.github.io/serverless-gitlab-pipeline-ui/
 
-👉 **Live:** https://schubergphilis.github.io/serverless-gitlab-pipeline-ui/
+This single page webapp saves your key and last-known configuration for each pipeline with (reversible) encryption in your browsers local storage.
 
-Everything runs client-side. Your Personal Access Token goes from your browser to *your* GitLab instance and nowhere else.
+The main purpose is to repeatedly trigger pipelines (for example, for in pipeline development) without having to go through the GitLab UI every time. It also allows you to save and reuse sets of variables for each pipeline. As a bycatch I added a few other tools (JSON formatter, Base64 encoder/decoder, certificate inspector) that work entirely in the browser and do not pass any data to any server.
 
 ---
 
-## ✨ What you get
+### Tabs
 
-| Tab | What it does |
-|---|---|
-| 🔑 **Authentication** | Point it at any GitLab instance, paste a Personal Access Token, optionally remember it. |
-| ▶️ **Pipeline** | Find a project, pick a branch or tag, tweak variables, hit **Trigger Pipeline**. |
-| 📋 **Project Info** | Quick look at a project: CI/CD status, branches, recent commits, shortcuts to settings. |
-| 🧩 **JSON** | Format, validate and copy JSON (CodeMirror editor). |
-| 🔤 **Base64** | Encode and decode Base64 in the browser. |
-| 📜 **Certificate** | Paste PEM X.509 certificates and inspect them. Parsed locally with node-forge. |
-
-### Pipeline tab highlights
-
-- 🔎 **Smart project search**: paste a GitLab URL, a numeric project ID, or just type a name.
-- 🕘 **Recent projects** for one-click access.
-- 💾 **Remembers your variables** per project after every successful trigger.
-- 🗂️ **Variable maps**: named sets of variables, scoped globally, per project, or per group.
-- 📚 **Variable catalog** ("Browse variables"): a searchable list of known variables with descriptions and defaults.
-- 🔽 **Dropdown values**: variables can be a free-text field or a fixed list of options.
-- ➕ **Extra option buttons** that add ready-made variables, including ones populated live from the API (e.g. branch names).
+- **Pipeline**: paste a GitLab URL, a numeric project ID, or just type a name and the app will find the project for you. Then select a branch, pick a variable map (or create one), and trigger the pipeline.
+- **Project info** : shows the project description, last commit, and a clickable list of branches and tags. 
+- **JSON**: a JSON formatter and validator.
+- **Base64**: a Base64 encoder/decoder.
+- **Certificate**: paste a PEM certificate and see its details.
 
 ---
 
-## ⚡ Quick start
+## Running pipelines
+From the pipeline tab, enter a GitLab URL or project ID, select a branch, pick a variable map (or create one), and click **Trigger pipeline**. The app will call the GitLab API to trigger the pipeline with the selected variables.
 
-```bash
-npm install
-npm run dev        # http://localhost:5173, hot reload
-```
+- The default branch will be selected automatically, but you can change it to any branch or tag in the project if you need to run the pipeline against that.
+- "Preset configurations" are taken from the `config.js` file and are matched against the project ID or group path. If a matching preset is found, it will be selected automatically. You can also create your own variable maps and save them in your browser's local storage.
+- Note the CI/CD var option. When running pipelines with includes, pipeline variables are not passed to the included templates. If you want to pass variables to the included templates, check this option. This will add the variable as a project CI/CD variable in the pipeline and reset or remove it after the pipeline is triggered.
 
-Open the page, enter your **GitLab URL** and a **Personal Access Token** with the `api` scope, and you're in.
+When starting the pipeline, a result block will be appended to the page showing the realtime status and allowing you to either click into Gitlab, or cancel the pipeline if it is still running. 
+
+## Authentication
+
+Open the page, enter your **GitLab URL** if it's not in config.js and add a **Personal Access Token** with the `api` scope. This will be saved with reversible obfuscation in your browser's local storage. 
 
 Create a token under *GitLab → Preferences → Access tokens*. The link on the login page takes you there once you've entered your URL.
 
----
+Optionally, there is a "Migrate storage" button on the login page to import/export your saved variables and recent projects from one browser to another, in case I switch pages again. 
+
 
 ## ⚙️ Configuration (optional)
 
-The app works with **no configuration at all**: if there is no `gitlabUrl`, the login page asks for it and remembers it in your browser.
+This page can be configured with a `config.js` file in the `public/` folder. If you don't provide a `config.js`, the app will ask for your GitLab URL on the login page and store it in localStorage.
 
 To ship presets (variable maps, a variable catalog, extra buttons), create `public/config.js`:
 
@@ -63,11 +53,14 @@ const CONFIG = {
     // Optional. Leave out to get a "GitLab URL" field on the login page.
     gitlabUrl: 'https://gitlab.example.com',
 
+    
+    // Variable maps will offer a default set of pipeline variables and be shown in a dropdown on the pipeline page. Each map has a scope that controls which projects it appears for.
     variable_maps: [
         {
             label: 'My Pipeline',        // shown in the dropdown
             scope: 'global',             // 'global' | 'project' | 'group'
             // scope_detail: '12345',    // project ID, or part of the group path
+            // scope_detail: 'my-group', // project ID, or part of the group path
             variables: {
                 ENVIRONMENT: ['dev', 'tst', 'prd'],  // array  -> dropdown
                 DEBUG: 'false'                       // string -> text input
@@ -75,9 +68,20 @@ const CONFIG = {
         }
     ],
 
+    // The variable catalog is a set of extra key / values with added description. 
     variable_catalog: {
         RUN_TESTS: { description: 'Run the test suite', values: ['true', 'false'], default: 'true' }
     }
+    
+    // Options allow adding custom buttons to the variable map editor and should be used to extend the functionality of the app. The value can be a string, an array (for a dropdown) or a function call.
+    // This is an example of a button that adds a variable with a value that is the result of a function call, in this case a function that returns the branch names of a given project.
+    options: {
+        "CPT CI_TEMPLATES_BRANCH": {
+            button_name: "Add CI_TEMPLATES_BRANCH",
+            key: "CI_TEMPLATES_BRANCH",
+            value: "function:getBranchNames('cpt/gitlab-ci-templates')",
+        }
+    },
 };
 ```
 
@@ -85,9 +89,7 @@ const CONFIG = {
 
 ---
 
-## 🌍 Deployment
-
-### GitHub Pages (automatic)
+## GitHub Pages (automatic)
 
 Every push to `master` builds the app and publishes it via [`.github/workflows/pages.yml`](.github/workflows/pages.yml).
 
@@ -99,18 +101,7 @@ One-time setup in the repo:
 
 > ⚠️ **The deployed `config.js` is public.** Even when it comes from a secret, it is written into the published site and anyone can read `/config.js`. Only put things in there you are happy to share. With no secret the site ships an empty config and asks for the GitLab URL on the login page.
 
-### Docker / nginx
 
-```bash
-npm run build
-docker compose up        # serves dist/ on http://localhost:8080
-```
-
-### Any static host
-
-`npm run build` produces a self-contained `dist/` (relative paths, no CDN calls). Drop it on S3, nginx, Netlify, anywhere.
-
----
 
 ## 🚚 Migrating your browser storage
 
