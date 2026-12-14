@@ -10,6 +10,8 @@ The app is bundled with **Vite**. Third-party libraries (jQuery, Fomantic UI, Co
 
 ## Development Commands
 
+Requires Node 24 (`.nvmrc`); the GitHub workflows read the same file.
+
 ```bash
 npm install      # first time only
 npm run dev      # Vite dev server with HMR (default http://localhost:5173)
@@ -21,15 +23,19 @@ npm run preview  # serve the built dist/ locally
 
 ## File Structure
 
-- `index.html` — Single-page UI. Loads `/config.js` (classic script) then `/app.js` (ES module) at the bottom of `<body>`; Vite injects the bundled assets.
-- `app.js` — All application logic: auth, API calls, state management, UI rendering. Starts by importing `vendor.js` and `styles.scss`.
-- `vendor.js` — Imports the npm third-party libs and re-exposes them as the globals `app.js` expects (`$`, `CodeMirror`, `Base64`, `forge`).
-- `jquery-setup.js` — Puts jQuery on `window` before Fomantic UI loads (Fomantic attaches its plugins to the global jQuery).
-- `config.js` — Instance-specific config (gitignored). Lives in `public/config.js` so Vite serves it in dev and copies it verbatim into `dist/` (not bundled), so it can be edited without rebuilding.
-- `config.js.example` — Template for new deployments (copy to `public/config.js`).
-- `styles.scss` — Custom dark-theme styles supplementing Fomantic UI. Uses CSS custom properties for the theme palette; compiled by Vite (`sass`).
-- `package.json` / `vite.config.js` — Build tooling and pinned dependency versions.
+- `index.html` — Single-page UI. Loads `/config.js` (classic script) then `/src/main.js` (ES module); Vite injects the bundled assets.
+- `public/config.js` — Instance-specific config (gitignored, not bundled, editable in `dist/` without rebuilding). `config.js.example` is the template.
+- `src/main.js` — Bootstrap: calls each module's `init*()` and passes the login/logout callbacks to `auth.js`.
+- `src/state.js` — The single shared `state` object. `src/dom.js` — DOM helpers, `escapeHtml`. `src/ui.js` — tab switching.
+- **Auth and storage:** `auth.js` (login page, PAT flow, calls `onLogin`/`onLogout`), `oauth.js` (OAuth PKCE and token refresh), `user-badge.js`, `crypto.js` (token obfuscation), `storage.js` (the single `localStorage` key, legacy migration, import/export), `migrate.js` (the Migrate/Export storage UI).
+- **API:** `api.js` — `gitlabRequest` (the only place that builds a request), `gitlabAPI`, `gitlabAPIAll`, `parseApiError`.
+- **Projects:** `projects.js` (wires selection), `project-search.js`, `recent-projects.js`, `project-info.js` (Project Info tab).
+- **Pipeline tab:** `pipeline.js` (wires the parts, `openProject`), `branches.js`, `variables.js` (editor + option buttons), `option-values.js` (`function:` resolver), `variable-maps.js`, `catalog.js`, `project-vars.js` (saved variables per project), `launch.js` (trigger + CI/CD variable injection), `pipeline-status.js` (status polling).
+- **Tools:** `tools-json.js`, `tools-base64.js`, `tools-cert.js`, with `editors.js` (CodeMirror setup).
+- `src/vendor.js`, `src/jquery-setup.js` — expose npm libraries as the globals the code expects. `src/styles.scss` — dark theme styles.
 - `dist/` — Build output (gitignored); what gets deployed.
+
+Dependencies flow one way: `main` → feature modules → `api`/`storage`/`dom`/`state`. Keep it free of import cycles (feature modules talk to each other through callbacks, e.g. `initAuth({ onLogin, onLogout })`).
 
 ## Architecture
 
