@@ -1,8 +1,8 @@
-# A No-server GitLab Tools
+# No-server GitLab Tools 
 
 **Trigger GitLab CI pipelines with custom variables, straight from your browser. No server, no database, no chance to leak data.**
 
-**Current URL:** https://schubergphilis.github.io/serverless-gitlab-pipeline-ui/
+**Current URL:** https://schubergphilis.github.io/no-server-gitlab-tools/
 
 This single page webapp saves your key and last-known configuration for each pipeline with (reversible) encryption in your browsers local storage.
 
@@ -139,6 +139,3 @@ Settings such as saved variables and recent projects live in your browser's `loc
 
 Plain JavaScript modules in `src/`, jQuery and Fomantic UI for the UI, CodeMirror 5 for editors. No framework. `CLAUDE.md` has a deeper tour of the architecture.
 
-## License
-
-MIT
