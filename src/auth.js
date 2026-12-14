@@ -4,11 +4,15 @@ import { Crypto } from './crypto.js';
 import { store, sessionToken } from './storage.js';
 import { oauthEnabled, startLogin, completeLoginIfReturning, restoreSession, endSession } from './oauth.js';
 import { gitlabAPI } from './api.js';
-import { switchTab } from './ui.js';
-import { loadRecentProjects } from './projects.js';
 import { byId, on, show, hide } from './dom.js';
+import { showUserBadge, hideUserBadge } from './user-badge.js';
 
 // CONFIG is a runtime global provided by public/config.js.
+
+// What the rest of the app does when the user logs in or out (switching tabs,
+// loading recent projects, ...). Provided by main.js so this module does not
+// need to know about the other tabs.
+let hooks = { onLogin() {}, onLogout() {} };
 
 // When config.js has no gitlabUrl, the user supplies it on the token page.
 // It is remembered in storage and written back into CONFIG.gitlabUrl,
@@ -26,7 +30,9 @@ function updateCreateLink() {
         : '#';
 }
 
-export function initAuth() {
+export function initAuth({ onLogin, onLogout } = {}) {
+    hooks = { onLogin: onLogin || (() => {}), onLogout: onLogout || (() => {}) };
+
     on('saveTokenButton', 'click', saveToken);
     on('clearTokenButton', 'click', clearToken);
     on('tokenInput', 'keypress', (e) => {
@@ -195,40 +201,7 @@ function clearToken() {
     show('tokenInputSection');
     hide('loggedInSection');
     $('#rememberToken').parent('.ui.checkbox').checkbox('set unchecked');
-    ['pipelineTab', 'infoTab'].forEach(id => byId(id).classList.add('disabled'));
-    switchTab('auth');
-}
-
-// Top-right badge: avatar (falls back to an icon if it can't be loaded, e.g.
-// when the instance only serves avatars to logged-in browser sessions) + name.
-function showUserBadge(user) {
-    const badge = byId('userBadge');
-    const img = byId('userAvatar');
-    const fallback = byId('userAvatarFallback');
-
-    byId('userDisplayName').textContent = user.name || user.username;
-    badge.title = `${user.name || ''} (@${user.username})`.trim();
-    badge.href = user.web_url || '#';
-    badge.style.display = 'inline-flex';
-
-    img.style.display = 'none';
-    fallback.style.display = '';
-    if (user.avatar_url) {
-        img.onload = () => {
-            img.style.display = '';
-            fallback.style.display = 'none';
-        };
-        img.onerror = () => {
-            img.style.display = 'none';
-            fallback.style.display = '';
-        };
-        img.src = user.avatar_url;
-    }
-}
-
-function hideUserBadge() {
-    hide('userBadge');
-    byId('userAvatar').removeAttribute('src');
+    hooks.onLogout();
 }
 
 async function fetchCurrentUser(showError = false) {
@@ -240,10 +213,7 @@ async function fetchCurrentUser(showError = false) {
         showUserBadge(user);
         hide('tokenInputSection');
         show('loggedInSection');
-        ['pipelineTab', 'infoTab'].forEach(id => byId(id).classList.remove('disabled'));
-        switchTab('pipeline');
-
-        loadRecentProjects();
+        hooks.onLogin();
     } catch (error) {
         clearToken();
         if (showError) {

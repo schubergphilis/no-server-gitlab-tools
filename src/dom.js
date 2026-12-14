@@ -43,3 +43,10 @@ export function escapeHtml(str) {
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
 }
+
+// Marks a project card as the selected one (and clears the others), across
+// both the search results and the recent-projects list.
+export function selectCard(card) {
+    document.querySelectorAll('.project-card, .recent-project-card').forEach(c => c.classList.remove('is-selected'));
+    card.classList.add('is-selected');
+}

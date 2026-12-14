@@ -16,6 +16,13 @@ export function switchTab(tabName) {
     if (tabName === 'cert') refreshCert();
 }
 
+// The Pipeline and Project Info tabs need a signed-in user.
+export function setApiTabsEnabled(enabled) {
+    ['pipelineTab', 'infoTab'].forEach(id => {
+        document.getElementById(id).classList.toggle('disabled', !enabled);
+    });
+}
+
 export function initTabs() {
     document.querySelectorAll('.tabular.menu .item').forEach(item => {
         item.addEventListener('click', () => {
