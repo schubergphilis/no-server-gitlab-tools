@@ -19,10 +19,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # npm-check-updates needs Node 22+.
+      # Node version comes from .nvmrc (npm-check-updates needs Node 22+).
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
       # Stay within the current major of each dependency: CodeMirror 6, jQuery 4
       # and newer Vite majors are different APIs and need a manual migration.
