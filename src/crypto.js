@@ -1,3 +1,5 @@
+import { store } from './storage.js';
+
 // XOR-based obfuscation. The key is a random per-install value stored in
 // localStorage. This is obfuscation, not encryption — anyone with read
 // access to localStorage can recover the token. The `v1:` prefix lets
@@ -5,12 +7,12 @@
 // (which would otherwise get sent to GitLab and trigger clearToken on 401).
 export const Crypto = {
     getKey() {
-        let key = localStorage.getItem('gitlab_token_key');
+        let key = store.get('tokenKey');
         if (!key) {
             const bytes = new Uint8Array(16);
             crypto.getRandomValues(bytes);
             key = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
-            localStorage.setItem('gitlab_token_key', key);
+            store.set('tokenKey', key);
         }
         return key;
     },

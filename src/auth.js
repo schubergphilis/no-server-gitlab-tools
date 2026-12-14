@@ -1,6 +1,7 @@
 import $ from 'jquery';
 import { state } from './state.js';
 import { Crypto } from './crypto.js';
+import { store, sessionToken } from './storage.js';
 import { gitlabAPI } from './api.js';
 import { switchTab } from './ui.js';
 import { loadRecentProjects } from './projects.js';
@@ -9,9 +10,8 @@ import { byId, on, show, hide } from './dom.js';
 // CONFIG is a runtime global provided by public/config.js.
 
 // When config.js has no gitlabUrl, the user supplies it on the token page.
-// It is remembered in localStorage and written back into CONFIG.gitlabUrl,
+// It is remembered in storage and written back into CONFIG.gitlabUrl,
 // which the rest of the app reads on every request.
-const URL_KEY = 'gitlab_url';
 const urlFromUserInput = !CONFIG.gitlabUrl;
 
 function normalizeUrl(value) {
@@ -33,7 +33,7 @@ export function initAuth() {
     });
 
     if (urlFromUserInput) {
-        const saved = localStorage.getItem(URL_KEY);
+        const saved = store.get('gitlabUrl');
         if (saved) {
             CONFIG.gitlabUrl = saved;
             byId('gitlabUrlInput').value = saved;
@@ -66,15 +66,19 @@ function saveToken() {
             return;
         }
         CONFIG.gitlabUrl = url;
-        localStorage.setItem(URL_KEY, url);
+        store.set('gitlabUrl', url);
     }
 
     state.accessToken = token;
 
+    // Keep the token in exactly one place, so unchecking "Remember token"
+    // also drops a previously remembered one.
     if (byId('rememberToken').checked) {
-        localStorage.setItem('gitlab_token', Crypto.encrypt(token));
+        store.set('token', Crypto.encrypt(token));
+        sessionToken.clear();
     } else {
-        sessionStorage.setItem('gitlab_token', token);
+        sessionToken.set(token);
+        store.remove('token');
     }
 
     tokenInput.value = '';
@@ -84,19 +88,19 @@ function saveToken() {
 
 export function checkAuthentication() {
     let token = null;
-    const encryptedToken = localStorage.getItem('gitlab_token');
-    const sessionToken = sessionStorage.getItem('gitlab_token');
+    const encryptedToken = store.get('token');
+    const sessionValue = sessionToken.get();
 
     if (encryptedToken) {
         token = Crypto.decrypt(encryptedToken);
         if (!token) {
-            localStorage.removeItem('gitlab_token');
+            store.remove('token');
         } else {
             $('#rememberToken').parent('.ui.checkbox').checkbox('set checked');
         }
     }
 
-    if (!token && sessionToken) token = sessionToken;
+    if (!token && sessionValue) token = sessionValue;
 
     // A stored token is useless without a GitLab URL to send it to.
     if (token && CONFIG.gitlabUrl) {
@@ -108,9 +112,9 @@ export function checkAuthentication() {
 function clearToken() {
     state.accessToken = null;
     state.currentUser = null;
-    localStorage.removeItem('gitlab_token');
-    sessionStorage.removeItem('gitlab_token');
-    localStorage.setItem('recentProjectsClosed', 'false');
+    store.remove('token');
+    sessionToken.clear();
+    store.set('recentProjectsClosed', false);
 
     hideUserBadge();
     show('tokenInputSection');

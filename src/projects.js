@@ -1,6 +1,7 @@
 import { state } from './state.js';
 import { gitlabAPI } from './api.js';
 import { byId, on, escapeHtml } from './dom.js';
+import { store } from './storage.js';
 import {
     getApplicableVariableMaps,
     hasApplicableVariableMaps,
@@ -296,7 +297,7 @@ export function loadRecentProjects() {
     const recentList = byId('recentProjectsList');
     const recent = getRecentProjects();
 
-    if (recent.length === 0 || localStorage.getItem('recentProjectsClosed') === 'true') {
+    if (recent.length === 0 || store.get('recentProjectsClosed') === true) {
         recentSection.style.display = 'none';
         return;
     }
@@ -321,13 +322,8 @@ export function loadRecentProjects() {
 }
 
 function getRecentProjects() {
-    const recent = localStorage.getItem('recentProjects');
-    if (!recent) return [];
-    try {
-        return JSON.parse(recent);
-    } catch (e) {
-        return [];
-    }
+    const recent = store.get('recentProjects', []);
+    return Array.isArray(recent) ? recent : [];
 }
 
 function addToRecentProjects(project) {
@@ -338,13 +334,13 @@ function addToRecentProjects(project) {
         path_with_namespace: project.path_with_namespace,
         isConfigured: hasApplicableVariableMaps(project)
     });
-    localStorage.setItem('recentProjects', JSON.stringify(recent.slice(0, 3)));
+    store.set('recentProjects', recent.slice(0, 3));
     loadRecentProjects();
 }
 
 function closeRecentProjects() {
     byId('recentProjectsSection').style.display = 'none';
-    localStorage.setItem('recentProjectsClosed', 'true');
+    store.set('recentProjectsClosed', true);
 }
 
 function toProjectData(project) {

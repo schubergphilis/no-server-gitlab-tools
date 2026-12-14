@@ -1,6 +1,7 @@
 import { state } from './state.js';
 import { gitlabAPI, gitlabAPIAll } from './api.js';
 import { byId, on, escapeHtml } from './dom.js';
+import { store } from './storage.js';
 
 // CONFIG is a runtime global provided by public/config.js.
 
@@ -708,15 +709,9 @@ function startPipelinePolling(entry, projectId, pipelineId) {
 }
 
 function saveProjectVariables(projectId, variables) {
-    localStorage.setItem(`project_vars_${projectId}`, JSON.stringify(variables));
+    store.update('projectVars', all => ({ ...all, [projectId]: variables }), {});
 }
 
 export function loadProjectVariables(projectId) {
-    const saved = localStorage.getItem(`project_vars_${projectId}`);
-    if (!saved) return null;
-    try {
-        return JSON.parse(saved);
-    } catch (e) {
-        return null;
-    }
+    return store.get('projectVars', {})[projectId] || null;
 }

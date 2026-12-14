@@ -39,7 +39,7 @@ Optionally, there is a "Migrate storage" button on the login page to import/expo
 
 #### Security notes
 
-- With *Remember token* dashed the token is kept in `localStorage` for this URL, **not truly encrypted, just obfuscated**. 
+- With *Remember token* dashed the token is kept in `localStorage` for this hostname. Any script on https://schubergphilis.github.io in theory is able to access it. It is **not truly encrypted, just obfuscated**. 
 - A Gitlab "personal access token" has the same power as your account for the scopes you grant. Use the smallest scope that works (`api` is required to trigger pipelines), set an expiry, and only use this on devices you trust.
 - Revoke tokens any time from your GitLab access-token settings.
 
@@ -110,16 +110,12 @@ One-time setup in the repo:
 
 ## Migrating your browser storage
 
-Settings such as saved variables and recent projects live in your browser's `localStorage`, which is **per origin**. Moving from `localhost:8080` to the hosted site means starting empty, unless you migrate:
+Settings such as saved variables and recent projects live in your browser's `localStorage`, which is **per origin**. Moving from `localhost:8080` to the hosted site means starting empty, unless you migrate. Everything is kept in a single `localStorage` key, `no-server-gitlab-tools`, and the token and its obfuscation key are never exported.
 
-1. On the old page, open the dev console (F12) and run:
-   ```js
-   const skip = ['gitlab_token', 'gitlab_token_key'];   // never export the token
-   copy(JSON.stringify(Object.fromEntries(
-     Object.entries(localStorage).filter(([k]) => !skip.includes(k))
-   ), null, 2));
-   ```
+1. On the old page, click **Export storage** and open the downloaded JSON file.
 2. On the new page's login screen, click **Migrate storage**, paste the JSON, and hit **Import**.
+
+Exports from older versions of this page (flat key/value pairs) can be imported as well. The first time a newer version loads, it moves any old-style keys into the single key automatically.
 
 ---
 
