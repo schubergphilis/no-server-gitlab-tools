@@ -1,4 +1,4 @@
-import { state } from './state.js';
+import { getValidToken } from './oauth.js';
 
 // GitLab API base: `${CONFIG.gitlabUrl}/api/v4`, Bearer-token auth.
 // CONFIG is a runtime global provided by public/config.js (not bundled).
@@ -6,7 +6,7 @@ import { state } from './state.js';
 // All calls go through gitlabAPI(); throws on non-2xx responses.
 export async function gitlabAPI(endpoint) {
     const response = await fetch(`${CONFIG.gitlabUrl}/api/v4${endpoint}`, {
-        headers: { 'Authorization': `Bearer ${state.accessToken}` }
+        headers: { 'Authorization': `Bearer ${await getValidToken()}` }
     });
 
     if (!response.ok) {

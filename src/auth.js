@@ -2,6 +2,7 @@ import $ from 'jquery';
 import { state } from './state.js';
 import { Crypto } from './crypto.js';
 import { store, sessionToken } from './storage.js';
+import { oauthEnabled, startLogin, completeLoginIfReturning, restoreSession, endSession } from './oauth.js';
 import { gitlabAPI } from './api.js';
 import { switchTab } from './ui.js';
 import { loadRecentProjects } from './projects.js';
@@ -50,7 +51,55 @@ export function initAuth() {
         });
     }
 
+    if (oauthEnabled()) {
+        // Sign in with GitLab is the main path; the PAT form stays available
+        // behind a link.
+        show('oauthLoginButton', 'inline-block');
+        show('patToggle', 'inline-block');
+        hide('tokenField');
+        hide('saveTokenButton');
+        on('oauthLoginButton', 'click', signInWithGitLab);
+        on('patToggle', 'click', (e) => {
+            e.preventDefault();
+            hide('patToggle');
+            show('tokenField');
+            show('saveTokenButton', 'inline-block');
+            byId('tokenInput').focus();
+        });
+    }
+
     updateCreateLink();
+}
+
+// Validates and applies the GitLab URL typed on the login page (only when
+// config.js does not define one). Returns false and flags the field if invalid.
+function applyGitlabUrlInput() {
+    if (!urlFromUserInput) return true;
+    const url = normalizeUrl(byId('gitlabUrlInput').value);
+    if (!url) {
+        byId('gitlabUrlField').classList.add('error');
+        byId('gitlabUrlInput').focus();
+        return false;
+    }
+    CONFIG.gitlabUrl = url;
+    store.set('gitlabUrl', url);
+    return true;
+}
+
+async function signInWithGitLab() {
+    if (!applyGitlabUrlInput()) return;
+    try {
+        await startLogin(byId('rememberToken').checked);
+    } catch (error) {
+        showTokenError(`Could not start sign-in: ${error.message}`);
+    }
+}
+
+const DEFAULT_TOKEN_ERROR = 'Token is invalid or has expired. Check that it has api scope.';
+
+function showTokenError(message = DEFAULT_TOKEN_ERROR) {
+    byId('tokenErrorText').textContent = message;
+    byId('tokenError').style.display = 'block';
 }
 
 function saveToken() {
@@ -58,17 +107,10 @@ function saveToken() {
     const token = tokenInput.value.trim();
     if (!token) return;
 
-    if (urlFromUserInput) {
-        const url = normalizeUrl(byId('gitlabUrlInput').value);
-        if (!url) {
-            byId('gitlabUrlField').classList.add('error');
-            byId('gitlabUrlInput').focus();
-            return;
-        }
-        CONFIG.gitlabUrl = url;
-        store.set('gitlabUrl', url);
-    }
+    if (!applyGitlabUrlInput()) return;
 
+    // A PAT replaces any OAuth sign-in.
+    endSession();
     state.accessToken = token;
 
     // Keep the token in exactly one place, so unchecking "Remember token"
@@ -86,7 +128,23 @@ function saveToken() {
     fetchCurrentUser(true);
 }
 
-export function checkAuthentication() {
+export async function checkAuthentication() {
+    if (oauthEnabled()) {
+        // Back from GitLab's authorize page?
+        try {
+            if (await completeLoginIfReturning()) {
+                if ($('#rememberToken').length && store.get('oauth')) {
+                    $('#rememberToken').parent('.ui.checkbox').checkbox('set checked');
+                }
+                fetchCurrentUser(true);
+                return;
+            }
+        } catch (error) {
+            showTokenError(`Sign-in failed: ${error.message}`);
+            return;
+        }
+    }
+
     let token = null;
     const encryptedToken = store.get('token');
     const sessionValue = sessionToken.get();
@@ -106,6 +164,22 @@ export function checkAuthentication() {
     if (token && CONFIG.gitlabUrl) {
         state.accessToken = token;
         fetchCurrentUser();
+        return;
+    }
+
+    // No PAT: continue an OAuth session, from this tab or a remembered refresh token.
+    if (!token && oauthEnabled() && CONFIG.gitlabUrl) {
+        try {
+            const restored = await restoreSession();
+            if (restored) {
+                if (restored.remember) {
+                    $('#rememberToken').parent('.ui.checkbox').checkbox('set checked');
+                }
+                fetchCurrentUser();
+            }
+        } catch {
+            endSession();
+        }
     }
 }
 
@@ -114,6 +188,7 @@ function clearToken() {
     state.currentUser = null;
     store.remove('token');
     sessionToken.clear();
+    endSession();
     store.set('recentProjectsClosed', false);
 
     hideUserBadge();
@@ -172,7 +247,7 @@ async function fetchCurrentUser(showError = false) {
     } catch (error) {
         clearToken();
         if (showError) {
-            byId('tokenError').style.display = 'block';
+            showTokenError();
         }
     }
 }

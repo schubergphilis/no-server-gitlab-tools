@@ -2,6 +2,7 @@ import { state } from './state.js';
 import { gitlabAPI, gitlabAPIAll } from './api.js';
 import { byId, on, escapeHtml } from './dom.js';
 import { store } from './storage.js';
+import { getValidToken } from './oauth.js';
 
 // CONFIG is a runtime global provided by public/config.js.
 
@@ -441,7 +442,7 @@ async function apiRequest(method, endpoint, body) {
     const opts = {
         method,
         headers: {
-            'Authorization': `Bearer ${state.accessToken}`,
+            'Authorization': `Bearer ${await getValidToken()}`,
             'Content-Type': 'application/json'
         }
     };

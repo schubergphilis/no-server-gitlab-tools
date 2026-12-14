@@ -16,7 +16,7 @@ const VERSION = 1;
 
 // Never exported or imported: the obfuscation is reversible, so a file with
 // these would leak the PAT.
-const SECRET_FIELDS = ['token', 'tokenKey'];
+const SECRET_FIELDS = ['token', 'tokenKey', 'oauth'];
 const IMPORTABLE_FIELDS = ['gitlabUrl', 'recentProjects', 'recentProjectsClosed', 'projectVars'];
 
 const LEGACY_KEY = /^(gitlab_url|gitlab_token|gitlab_token_key|recentProjects|recentProjectsClosed|project_vars_.+)$/;
@@ -127,7 +127,25 @@ export const sessionToken = {
     },
 };
 
-// Everything except the token and its obfuscation key.
+// Tab-lifetime OAuth session (access + refresh token), kept out of localStorage.
+export const sessionOAuth = {
+    get() {
+        try {
+            const data = JSON.parse(sessionStorage.getItem(`${KEY}:oauth`));
+            return isPlainObject(data) ? data : null;
+        } catch {
+            return null;
+        }
+    },
+    set(session) {
+        sessionStorage.setItem(`${KEY}:oauth`, JSON.stringify(session));
+    },
+    clear() {
+        sessionStorage.removeItem(`${KEY}:oauth`);
+    },
+};
+
+// Everything except the tokens and the obfuscation key.
 export function exportData() {
     const data = { ...load() };
     SECRET_FIELDS.forEach(f => delete data[f]);

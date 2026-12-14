@@ -31,7 +31,21 @@ When starting the pipeline, a result block will be appended to the page showing 
 
 ## Authentication
 
-Open the page, enter your **GitLab URL** if it's not in config.js and add a **Personal Access Token** with the `api` scope. This will be saved with reversible obfuscation in your browser's local storage. 
+### Sign in with GitLab (OAuth)
+
+When `oauthClientId` is set in `config.js`, the login page shows **Sign in with GitLab**. You authorize the page on GitLab and it then acts as you, with exactly the access you already have. The access token is short-lived (about 2 hours) and renewed automatically; you can revoke the page under *GitLab → Preferences → Applications → Authorized applications*. **Clear Token** signs out and revokes it as well.
+
+To set it up, create an application in GitLab (*Preferences → Applications*, or at group or instance level):
+
+- **Redirect URI:** the URL of this page including the trailing slash, one per line (for example `https://schubergphilis.github.io/no-server-gitlab-tools/` and `http://localhost:5173/` for development). It must match exactly.
+- **Confidential:** unchecked (a browser app cannot keep a secret; PKCE replaces it).
+- **Scopes:** `api`.
+
+Then put the **Application ID** in `config.js` as `oauthClientId`.
+
+### Personal access token
+
+Without `oauthClientId`, or via *Use a personal access token instead*, enter your **GitLab URL** if it's not in config.js and add a **Personal Access Token** with the `api` scope. This will be saved with reversible obfuscation in your browser's local storage.
 
 Create a token under *GitLab → Preferences → Access tokens*. The link on the login page takes you there once you've entered your URL.
 
@@ -39,6 +53,7 @@ Optionally, there is a "Migrate storage" button on the login page to import/expo
 
 #### Security notes
 
+- With OAuth and *Remember token*, only the refresh token is kept in `localStorage` (obfuscated); the access token stays in memory and in this tab's `sessionStorage`. Without *Remember token*, nothing is kept after the tab closes.
 - With *Remember token* dashed the token is kept in `localStorage` for this hostname. Any script on https://schubergphilis.github.io in theory is able to access it. It is **not truly encrypted, just obfuscated**. 
 - A Gitlab "personal access token" has the same power as your account for the scopes you grant. Use the smallest scope that works (`api` is required to trigger pipelines), set an expiry, and only use this on devices you trust.
 - Revoke tokens any time from your GitLab access-token settings.
@@ -57,6 +72,9 @@ cp config.js.example public/config.js
 const CONFIG = {
     // Optional. Leave out to get a "GitLab URL" field on the login page.
     gitlabUrl: 'https://gitlab.example.com',
+
+    // Optional. Application ID of a GitLab OAuth application; enables "Sign in with GitLab".
+    // oauthClientId: 'your-application-id',
 
     
     // Variable maps will offer a default set of pipeline variables and be shown in a dropdown on the pipeline page. Each map has a scope that controls which projects it appears for.

@@ -6,6 +6,12 @@ const CONFIG = {
     // "GitLab URL" field and remembers the value in localStorage.
     gitlabUrl: 'https://gitlab.pnl.gov',
 
+    // Optional. Application ID of a GitLab OAuth application (non-confidential,
+    // scope `api`) whose Redirect URI is the URL of this page, including the
+    // trailing slash. Enables "Sign in with GitLab" (authorization code flow
+    // with PKCE) so users do not have to paste a personal access token.
+    // oauthClientId: 'your-application-id',
+
     // Catalog of known pipeline variables, shown by the "Browse variables" button.
     // Generated from the gitlab-ci-templates README. Each entry: description,
     // default (initial value) and optionally values (renders a dropdown).

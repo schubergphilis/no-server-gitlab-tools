@@ -67,7 +67,7 @@
                         <label>GitLab URL</label>
                         <input id="gitlabUrlInput" type="url" placeholder="https://gitlab.example.com">
                     </div>
-                    <div class="field">
+                    <div class="field" id="tokenField">
                         <label>GitLab Personal Access Token</label>
                         <input id="tokenInput" type="password" placeholder="Enter your GitLab personal access token">
                     </div>
@@ -77,14 +77,20 @@
                             <label>Remember token (stored in browser)</label>
                         </div>
                     </div>
+                    <!-- Shown when config.js defines oauthClientId -->
+                    <button id="oauthLoginButton" class="ui primary button" style="display: none;">
+                        <i class="gitlab icon"></i>
+                        Sign in with GitLab
+                    </button>
                     <button id="saveTokenButton" class="ui primary button">
                         <i class="check icon"></i>
                         Save Token
                     </button>
+                    <a id="patToggle" href="#" style="display: none; margin-left: 1rem;">Use a personal access token instead</a>
                 </div>
                 <div id="tokenError" class="ui error message" style="display: none; margin-top: 1rem;">
                     <i class="times circle icon"></i>
-                    Token is invalid or has expired. Check that it has <code>api</code> scope.
+                    <span id="tokenErrorText">Token is invalid or has expired. Check that it has api scope.</span>
                 </div>
                 <div class="ui info message" style="margin-top: 1rem;">
                     <i class="info circle icon"></i>

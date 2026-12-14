@@ -45,9 +45,17 @@ const state = {
 
 All UI sections are hidden/shown imperatively via `style.display` — there is no reactive framework.
 
+### Authentication
+
+Two ways in, both ending in `state.accessToken` (a Bearer token for `gitlabAPI()` / `apiRequest()`):
+- **OAuth (PKCE)** — enabled when `CONFIG.oauthClientId` is set. `src/oauth.js` implements the authorization-code flow with PKCE against `${gitlabUrl}/oauth/authorize` and `/oauth/token`. `getValidToken()` is awaited before every API request and refreshes the short-lived access token (refresh tokens rotate; concurrent refreshes share one request). The redirect URI is `location.origin + location.pathname` and must be registered on the GitLab application exactly.
+- **Personal access token** — pasted by the user (see Token Storage).
+
 ### Token Storage
 
-Tokens are either stored in `sessionStorage` (plain) or `localStorage` (XOR-obfuscated with a browser fingerprint hash via the `Crypto` module). This is obfuscation, not cryptographic encryption.
+All persistent data lives in one `localStorage` key (`no-server-gitlab-tools`) managed by `src/storage.js` (`store.get/set/update/remove`); old multi-key layouts are migrated on first load. OAuth: the access token is only in memory and this tab's `sessionStorage`; with "Remember", only the obfuscated refresh token is stored (`oauth` field).
+
+Personal access tokens are either stored in `sessionStorage` (plain) or `localStorage` (XOR-obfuscated with a browser fingerprint hash via the `Crypto` module). This is obfuscation, not cryptographic encryption.
 
 ### Project Discovery
 
