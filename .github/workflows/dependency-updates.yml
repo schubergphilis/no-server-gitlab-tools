@@ -1,0 +1,49 @@
+name: Dependency updates
+
+on:
+  schedule:
+    # Mondays 05:17 UTC
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: dependency-updates
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # npm-check-updates needs Node 22+.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # Stay within the current major of each dependency: CodeMirror 6, jQuery 4
+      # and newer Vite majors are different APIs and need a manual migration.
+      # Exact pins (e.g. "5.65.16") stay exact, ranges (^1.4.0) stay ranges.
+      - name: Bump package.json
+        run: npx --yes npm-check-updates --target minor --upgrade
+      - name: Update lockfile
+        run: npm install
+      # Only open a PR if the app still builds. The build does not need config.js.
+      - name: Verify build
+        run: npm run build
+      # Opens (or updates) one PR from a fixed branch; does nothing when there are
+      # no changes. The PR is never merged automatically, because master deploys
+      # to GitHub Pages.
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          branch: chore/dependency-updates
+          commit-message: Update dependencies
+          title: Update dependencies
+          body: ''
+          add-paths: |
+            package.json
+            package-lock.json
+          delete-branch: true
