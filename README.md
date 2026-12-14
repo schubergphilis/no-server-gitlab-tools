@@ -38,7 +38,7 @@ Create a token under *GitLab → Preferences → Access tokens*. The link on the
 Optionally, there is a "Migrate storage" button on the login page to import/export your saved variables and recent projects from one browser to another, in case I switch pages again. 
 
 
-## ⚙️ Configuration (optional)
+## Configuration (optional)
 
 This page can be configured with a `config.js` file in the `public/` folder. If you don't provide a `config.js`, the app will ask for your GitLab URL on the login page and store it in localStorage.
 
@@ -99,11 +99,11 @@ One-time setup in the repo:
 2. **Settings → Environments → github-pages:** make sure `master` is an allowed deployment branch.
 3. *(Optional)* **Settings → Secrets and variables → Actions → New repository secret** named `CONFIG_JS`, containing the full text of your `config.js`.
 
-> ⚠️ **The deployed `config.js` is public.** Even when it comes from a secret, it is written into the published site and anyone can read `/config.js`. Only put things in there you are happy to share. With no secret the site ships an empty config and asks for the GitLab URL on the login page.
+> **The deployed `config.js` is public.** Even when it comes from a secret, it is written into the published site and anyone can read `/config.js`. Only put things in there you are happy to share. With no secret the site ships an empty config and asks for the GitLab URL on the login page.
 
 
 
-## 🚚 Migrating your browser storage
+## Migrating your browser storage
 
 Settings such as saved variables and recent projects live in your browser's `localStorage`, which is **per origin**. Moving from `localhost:8080` to the hosted site means starting empty, unless you migrate:
 
@@ -118,7 +118,7 @@ Settings such as saved variables and recent projects live in your browser's `loc
 
 ---
 
-## 🔒 Security notes
+## Security notes
 
 - **No backend.** The token is only ever sent to the GitLab URL you configure.
 - With *Remember token* the token is kept in `localStorage`, **obfuscated, not encrypted**. Without it, it lives in `sessionStorage` for the current tab only.
@@ -129,7 +129,7 @@ Settings such as saved variables and recent projects live in your browser's `loc
 
 ---
 
-## 🛠️ Development
+## Development
 
 | Command | Does |
 |---|---|
@@ -139,6 +139,6 @@ Settings such as saved variables and recent projects live in your browser's `loc
 
 Plain JavaScript modules in `src/`, jQuery and Fomantic UI for the UI, CodeMirror 5 for editors. No framework. `CLAUDE.md` has a deeper tour of the architecture.
 
-## 📄 License
+## License
 
 MIT
