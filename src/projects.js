@@ -1,6 +1,6 @@
 import { state } from './state.js';
 import { gitlabAPI } from './api.js';
-import { byId, on } from './dom.js';
+import { byId, on, escapeHtml } from './dom.js';
 import {
     getApplicableVariableMaps,
     hasApplicableVariableMaps,
@@ -70,9 +70,9 @@ function makeProjectSearchHandler(inputEl, wrapperEl, listEl, onSelect) {
             card.innerHTML = `
                 <div class="project-card-inner">
                     <div>
-                        <div class="project-name">${project.name}</div>
-                        <div class="project-path">${project.path_with_namespace || ''}</div>
-                        <div class="project-id">ID: ${project.id}</div>
+                        <div class="project-name">${escapeHtml(project.name)}</div>
+                        <div class="project-path">${escapeHtml(project.path_with_namespace || '')}</div>
+                        <div class="project-id">ID: ${escapeHtml(project.id)}</div>
                     </div>
                     ${badge}
                 </div>
@@ -210,7 +210,7 @@ function renderProjectInfo(project, lastPipeline, branches, commits) {
     if (lastPipeline) {
         const colorMap = { passed: 'green', failed: 'red', running: 'blue', pending: 'yellow', canceled: 'grey', skipped: 'grey', created: 'grey', manual: 'teal' };
         const color = colorMap[lastPipeline.status] || 'grey';
-        pipelineEl.innerHTML = `<a href="${lastPipeline.web_url}" target="_blank" class="ui ${color} tiny label">#${lastPipeline.id} &middot; ${lastPipeline.status} &middot; ${lastPipeline.ref}</a>`;
+        pipelineEl.innerHTML = `<a href="${escapeHtml(lastPipeline.web_url)}" target="_blank" rel="noopener" class="ui ${color} tiny label">#${escapeHtml(lastPipeline.id)} &middot; ${escapeHtml(lastPipeline.status)} &middot; ${escapeHtml(lastPipeline.ref)}</a>`;
     } else {
         pipelineEl.innerHTML = '<span class="ui grey tiny label">None</span>';
     }
@@ -232,7 +232,7 @@ function renderBranches(project, branches) {
             ? ' <span class="ui tiny teal label">default</span>'
             : '';
         return `<div class="info-list-item">
-            <a href="${branchUrl(branch.name)}" target="_blank">${escapeHtml(branch.name)}</a>${defaultBadge}
+            <a href="${escapeHtml(branchUrl(branch.name))}" target="_blank" rel="noopener">${escapeHtml(branch.name)}</a>${defaultBadge}
             <span class="info-list-date">${date}</span>
         </div>`;
     }
@@ -269,10 +269,10 @@ function renderCommits(project, commits) {
     el.innerHTML = commits.map(commit => {
         const url = `${CONFIG.gitlabUrl}/${project.path_with_namespace}/-/commit/${commit.id}`;
         const date = commit.committed_date ? formatDate(commit.committed_date) : '';
-        const short = commit.id.slice(0, 8);
+        const short = escapeHtml(commit.id.slice(0, 8));
         const message = escapeHtml(commit.title || commit.message?.split('\n')[0] || '');
         return `<div class="info-list-item">
-            <a href="${url}" target="_blank" class="info-commit-hash">${short}</a>
+            <a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="info-commit-hash">${short}</a>
             <span class="info-commit-message">${message}</span>
             <span class="info-list-date">${date}</span>
         </div>`;
@@ -282,10 +282,6 @@ function renderCommits(project, commits) {
 function formatDate(isoString) {
     const d = new Date(isoString);
     return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
-}
-
-function escapeHtml(str) {
-    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 function statusIcon(value) {
@@ -312,8 +308,8 @@ export function loadRecentProjects() {
         const card = document.createElement('div');
         card.className = 'recent-project-card';
         card.innerHTML = `
-            <div class="project-name">${project.name}</div>
-            <div class="project-path">${project.path_with_namespace || ''}</div>
+            <div class="project-name">${escapeHtml(project.name)}</div>
+            <div class="project-path">${escapeHtml(project.path_with_namespace || '')}</div>
         `;
         card.addEventListener('click', () => {
             document.querySelectorAll('.project-card, .recent-project-card').forEach(c => c.classList.remove('is-selected'));

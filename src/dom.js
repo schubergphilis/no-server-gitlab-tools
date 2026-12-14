@@ -33,9 +33,13 @@ export async function copyToClipboard(button, text) {
     }
 }
 
-// Escape a string for safe interpolation into innerHTML.
+// Escape a string for safe interpolation into innerHTML, both as element text
+// and inside quoted attribute values (", ' are escaped too).
 export function escapeHtml(str) {
-    const div = document.createElement('div');
-    div.textContent = String(str);
-    return div.innerHTML;
+    return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
 }

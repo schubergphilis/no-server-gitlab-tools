@@ -220,7 +220,7 @@ export function renderOptionButtons() {
     Object.values(CONFIG.options).forEach(option => {
         const button = document.createElement('button');
         button.className = 'ui small button';
-        button.innerHTML = `<i class="plus icon"></i>${option.button_name}`;
+        button.innerHTML = `<i class="plus icon"></i>${escapeHtml(option.button_name)}`;
         button.addEventListener('click', () => handleOptionButtonClick(button, option));
         container.appendChild(button);
     });
@@ -286,19 +286,19 @@ function renderVariableField(key, value, options, container) {
     let valueControl;
     if (options && options.length > 0) {
         const optionsHtml = options.map(opt =>
-            `<option value="${opt}" ${opt === value ? 'selected' : ''}>${opt}</option>`
+            `<option value="${escapeHtml(opt)}" ${opt === value ? 'selected' : ''}>${escapeHtml(opt)}</option>`
         ).join('');
         valueControl = `
             <div class="variable-value-control">
-                <select class="variable-value" data-var-key="${key}">${optionsHtml}</select>
+                <select class="variable-value" data-var-key="${escapeHtml(key)}">${optionsHtml}</select>
             </div>
         `;
     } else {
         valueControl = `
             <div class="variable-value-control">
                 <input class="variable-value" type="text"
-                       data-var-key="${key}"
-                       value="${value || ''}"
+                       data-var-key="${escapeHtml(key)}"
+                       value="${escapeHtml(value || '')}"
                        placeholder="Variable value">
             </div>
         `;
@@ -308,16 +308,16 @@ function renderVariableField(key, value, options, container) {
     row.innerHTML = `
         <div class="variable-key-control">
             <input class="variable-key" type="text"
-                   data-original-key="${key}"
-                   value="${key}"
+                   data-original-key="${escapeHtml(key)}"
+                   value="${escapeHtml(key)}"
                    placeholder="Variable name">
         </div>
         ${valueControl}
         <div class="variable-cicd-control" title="Inject as project CI/CD variable, then remove after pipeline starts">
-            <input type="checkbox" class="variable-cicd-checkbox" id="cicd-${key}" data-var-key="${key}" ${isCicd ? 'checked' : ''}>
+            <input type="checkbox" class="variable-cicd-checkbox" id="cicd-${escapeHtml(key)}" data-var-key="${escapeHtml(key)}" ${isCicd ? 'checked' : ''}>
         </div>
         <div class="variable-delete-control">
-            <button class="ui red icon button" data-var-key="${key}">
+            <button class="ui red icon button" data-var-key="${escapeHtml(key)}">
                 <i class="trash icon"></i>
             </button>
         </div>
@@ -564,7 +564,7 @@ async function triggerPipeline() {
         const entry = document.createElement('div');
         entry.className = 'pipeline-entry';
         const cicdNote = createdCicdKeys.length > 0
-            ? `<p style="margin-top:0.4rem; font-size:0.9em; opacity:0.85;">CI/CD variables injected and removed: <code>${createdCicdKeys.join(', ')}</code></p>`
+            ? `<p style="margin-top:0.4rem; font-size:0.9em; opacity:0.85;">CI/CD variables injected and removed: <code>${escapeHtml(createdCicdKeys.join(', '))}</code></p>`
             : '';
         entry.innerHTML = `
             <div class="ui success message pipeline-message">
@@ -572,9 +572,9 @@ async function triggerPipeline() {
                 ${cicdNote}
                 ${renderPassedVariables(passedVariables)}
                 <div class="pipeline-actions" style="margin-top: 0.5rem; display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
-                    <a href="${pipelineData.web_url}" target="_blank" class="ui small primary button">
+                    <a href="${escapeHtml(pipelineData.web_url)}" target="_blank" rel="noopener" class="ui small primary button">
                         <i class="external link alternate icon"></i>
-                        View Pipeline #${pipelineData.id}
+                        View Pipeline #${escapeHtml(pipelineData.id)}
                     </a>
                     <button class="ui small red button pipeline-cancel-btn" style="display:none;">
                         <i class="stop icon"></i>
@@ -598,7 +598,7 @@ async function triggerPipeline() {
         errorEntry.innerHTML = `
             <div class="ui error message">
                 <p><strong>Failed to launch pipeline:</strong></p>
-                <p>${error.message || String(error)}</p>
+                <p>${escapeHtml(error.message || String(error))}</p>
             </div>
         `;
         pipelineResult.prepend(errorEntry);
