@@ -37,6 +37,11 @@ Create a token under *GitLab → Preferences → Access tokens*. The link on the
 
 Optionally, there is a "Migrate storage" button on the login page to import/export your saved variables and recent projects from one browser to another, in case I switch pages again. 
 
+#### Security notes
+
+- With *Remember token* dashed the token is kept in `localStorage` for this URL, **not truly encrypted, just obfuscated**. 
+- A Gitlab "personal access token" has the same power as your account for the scopes you grant. Use the smallest scope that works (`api` is required to trigger pipelines), set an expiry, and only use this on devices you trust.
+- Revoke tokens any time from your GitLab access-token settings.
 
 ## Configuration (optional)
 
@@ -115,17 +120,6 @@ Settings such as saved variables and recent projects live in your browser's `loc
    ), null, 2));
    ```
 2. On the new page's login screen, click **Migrate storage**, paste the JSON, and hit **Import**.
-
----
-
-## Security notes
-
-- **No backend.** The token is only ever sent to the GitLab URL you configure.
-- With *Remember token* the token is kept in `localStorage`, **obfuscated, not encrypted**. Without it, it lives in `sessionStorage` for the current tab only.
-- A PAT has the same power as your account for the scopes you grant. Use the smallest scope that works (`api` is required to trigger pipelines), set an expiry, and only use this on devices you trust.
-- Revoke tokens any time from your GitLab access-token settings.
-- Your GitLab instance must allow cross-origin API calls (CORS) from wherever you host this.
-- Use HTTPS in production.
 
 ---
 
