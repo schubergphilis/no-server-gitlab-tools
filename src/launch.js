@@ -121,9 +121,8 @@ function renderPassedVariables(variables) {
     }
     const rows = variables.map(({ key, value, viaCicd }) => `
         <tr>
-            <td class="pipeline-vars-key"><code>${escapeHtml(key)}</code></td>
+            <td class="pipeline-vars-key">${escapeHtml(key)}${viaCicd ? ' <span class="ui mini label">CI/CD</span>' : ''}</td>
             <td class="pipeline-vars-value">${value === '' ? '<em>(empty)</em>' : escapeHtml(value)}</td>
-            <td>${viaCicd ? '<span class="ui mini label">CI/CD</span>' : ''}</td>
         </tr>`).join('');
     return `
         <details class="pipeline-vars" open>
@@ -139,14 +138,17 @@ function showLaunchResult(pipelineResult, pipelineData, passedVariables, created
     const entry = document.createElement('div');
     entry.className = 'pipeline-entry';
     const cicdNote = createdCicdKeys.length > 0
-        ? `<p style="margin-top:0.4rem; font-size:0.9em; opacity:0.85;">CI/CD variables injected and removed: <code>${escapeHtml(createdCicdKeys.join(', '))}</code></p>`
+        ? `<p class="pipeline-cicd-note">CI/CD variables injected and removed: <code>${escapeHtml(createdCicdKeys.join(', '))}</code></p>`
         : '';
     entry.innerHTML = `
         <div class="ui success message pipeline-message">
-            <p><strong class="pipeline-status-text">Launched</strong></p>
+            <div class="pipeline-status-row">
+                <span class="pipeline-status-label">Status</span>
+                <span class="ui small label pipeline-status-badge"><i class="icon"></i><span class="pipeline-status-text">Launched</span></span>
+            </div>
             ${cicdNote}
             ${renderPassedVariables(passedVariables)}
-            <div class="pipeline-actions" style="margin-top: 0.5rem; display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+            <div class="pipeline-actions">
                 <a href="${escapeHtml(pipelineData.web_url)}" target="_blank" rel="noopener" class="ui small primary button">
                     <i class="external link alternate icon"></i>
                     View Pipeline #${escapeHtml(pipelineData.id)}

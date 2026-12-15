@@ -129,10 +129,10 @@ p, label, span, div {
         }
 
         &.active {
-            background: var(--bg-elevated) !important;
+            background: var(--bg) !important;
             color: var(--text) !important;
             border-color: var(--border) !important;
-            border-bottom-color: var(--bg-elevated) !important;
+            border-bottom-color: var(--bg) !important;
         }
 
         &.disabled {
@@ -151,6 +151,12 @@ p, label, span, div {
 
 .ui.segment .ui.segment {
     background: var(--bg) !important;
+}
+
+/* Tab panel uses the page background instead of the lighter elevated grey */
+.ui.tab.segment {
+    background: var(--bg) !important;
+    border: 0 !important;
 }
 
 .ui.form input[type="text"],
@@ -723,9 +729,36 @@ code {
     }
 }
 
-/* Variables-passed overview inside a launch entry */
+.pipeline-status-row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.pipeline-status-label {
+    font-weight: 600;
+}
+
+.pipeline-cicd-note {
+    margin-top: 0.4rem;
+    font-size: 0.9em;
+    opacity: 0.85;
+}
+
+.pipeline-actions {
+    margin-top: 0.75rem;
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+/* Variables-passed overview inside a launch entry, set off as its own section */
 .pipeline-vars {
-    margin-top: 0.5rem;
+    margin-top: 0.75rem;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 0.28rem;
     font-size: 0.9em;
 
     summary {
@@ -735,19 +768,28 @@ code {
     }
 }
 
+.pipeline-vars-table .ui.label {
+    margin-left: 0.4rem;
+    vertical-align: middle;
+}
+
 .pipeline-vars-table {
-    margin-top: 0.4rem;
+    margin-top: 0.5rem;
     border-collapse: collapse;
-    width: 100%;
+    width: auto;
+    max-width: 100%;
+    font-size: 1.1em;
 
     td {
-        padding: 0.15rem 0.6rem 0.15rem 0;
+        padding: 0.2rem 1.2rem 0.2rem 0;
         vertical-align: top;
         border: 0;
     }
 
     .pipeline-vars-key {
         white-space: nowrap;
+        font-family: var(--font-mono);
+        font-weight: 600;
     }
 
     .pipeline-vars-value {

@@ -21,6 +21,23 @@ const STATUS_LABEL = {
     blocked:              'Blocked',
 };
 
+// Badge colour and icon per GitLab status.
+const STATUS_BADGE = {
+    created:              { color: 'grey',   icon: 'clock outline' },
+    pending:              { color: 'blue',   icon: 'clock outline' },
+    running:              { color: 'blue',   icon: 'notched circle loading' },
+    waiting_for_resource: { color: 'blue',   icon: 'hourglass half' },
+    preparing:            { color: 'blue',   icon: 'cog' },
+    scheduled:            { color: 'grey',   icon: 'calendar alternate outline' },
+    success:              { color: 'green',  icon: 'check circle' },
+    failed:               { color: 'red',    icon: 'times circle' },
+    canceled:             { color: 'grey',   icon: 'ban' },
+    skipped:              { color: 'grey',   icon: 'step forward' },
+    manual:               { color: 'orange', icon: 'hand pointer outline' },
+    blocked:              { color: 'orange', icon: 'lock' },
+};
+const BADGE_COLORS = ['grey', 'blue', 'green', 'red', 'orange'];
+
 function applyStatusToEntry(entry, status) {
     const msg = entry.querySelector('.pipeline-message');
     const statusText = entry.querySelector('.pipeline-status-text');
@@ -28,6 +45,14 @@ function applyStatusToEntry(entry, status) {
 
     if (statusText) {
         statusText.textContent = STATUS_LABEL[status] || status;
+    }
+
+    const badge = entry.querySelector('.pipeline-status-badge');
+    const look = STATUS_BADGE[status];
+    if (badge && look) {
+        badge.classList.remove(...BADGE_COLORS);
+        badge.classList.add(look.color);
+        badge.querySelector('i').className = `${look.icon} icon`;
     }
 
     if (cancelBtn) {
