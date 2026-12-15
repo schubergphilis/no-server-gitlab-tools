@@ -195,7 +195,6 @@ function clearToken() {
     store.remove('token');
     sessionToken.clear();
     endSession();
-    store.set('recentProjectsClosed', false);
 
     hideUserBadge();
     show('tokenInputSection');

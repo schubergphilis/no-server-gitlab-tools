@@ -1,4 +1,4 @@
-import { byId, on, escapeHtml, selectCard } from './dom.js';
+import { byId, escapeHtml, selectCard } from './dom.js';
 import { store } from './storage.js';
 import { toProjectData } from './project-search.js';
 
@@ -9,7 +9,6 @@ let onSelect = () => {};
 // `handlers.onSelect(project)` is called when a recent project is clicked.
 export function initRecentProjects(handlers) {
     onSelect = handlers.onSelect;
-    on('closeRecentProjects', 'click', closeRecentProjects);
 }
 
 export function loadRecentProjects() {
@@ -17,7 +16,7 @@ export function loadRecentProjects() {
     const recentList = byId('recentProjectsList');
     const recent = getRecentProjects();
 
-    if (recent.length === 0 || store.get('recentProjectsClosed') === true) {
+    if (recent.length === 0) {
         recentSection.style.display = 'none';
         return;
     }
@@ -54,9 +53,4 @@ export function addToRecentProjects(project) {
     recent.unshift(toProjectData(project));
     store.set('recentProjects', recent.slice(0, 3));
     loadRecentProjects();
-}
-
-function closeRecentProjects() {
-    byId('recentProjectsSection').style.display = 'none';
-    store.set('recentProjectsClosed', true);
 }

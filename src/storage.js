@@ -2,7 +2,7 @@
 // app leaves a single, clearly named key on a shared origin such as
 // schubergphilis.github.io instead of many generic ones.
 //
-//   { v: 1, gitlabUrl, token, tokenKey, recentProjects, recentProjectsClosed,
+//   { v: 1, gitlabUrl, token, tokenKey, recentProjects,
 //     projectVars: { <projectId>: { VAR: 'value' } } }
 //
 // The session-only token (when "Remember token" is off) is kept separately in
@@ -17,9 +17,9 @@ const VERSION = 1;
 // Never exported or imported: the obfuscation is reversible, so a file with
 // these would leak the PAT.
 const SECRET_FIELDS = ['token', 'tokenKey', 'oauth'];
-const IMPORTABLE_FIELDS = ['gitlabUrl', 'recentProjects', 'recentProjectsClosed', 'projectVars'];
+const IMPORTABLE_FIELDS = ['gitlabUrl', 'recentProjects', 'projectVars'];
 
-const LEGACY_KEY = /^(gitlab_url|gitlab_token|gitlab_token_key|recentProjects|recentProjectsClosed|project_vars_.+)$/;
+const LEGACY_KEY = /^(gitlab_url|gitlab_token|gitlab_token_key|recentProjects|project_vars_.+)$/;
 
 const isPlainObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
@@ -47,8 +47,6 @@ function legacyToBlob(entries) {
         } else if (key === 'recentProjects') {
             const list = parseMaybe(raw);
             if (Array.isArray(list)) data.recentProjects = list;
-        } else if (key === 'recentProjectsClosed') {
-            data.recentProjectsClosed = raw === true || raw === 'true';
         } else {
             const vars = parseMaybe(raw);
             if (isPlainObject(vars)) {
