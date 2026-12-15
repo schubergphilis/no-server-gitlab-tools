@@ -28,13 +28,17 @@ export function loadRecentProjects() {
     recent.forEach(project => {
         const card = document.createElement('div');
         card.className = 'recent-project-card';
+        card.dataset.projectId = project.id;
         card.innerHTML = `
             <div class="project-name">${escapeHtml(project.name)}</div>
             <div class="project-path">${escapeHtml(project.path_with_namespace || '')}</div>
         `;
         card.addEventListener('click', () => {
-            selectCard(card);
             onSelect(project);
+            // onSelect re-renders this list (the project moves to the front),
+            // so highlight the new card, not the one that was clicked.
+            const current = recentList.querySelector(`[data-project-id="${CSS.escape(String(project.id))}"]`);
+            if (current) selectCard(current);
         });
         recentList.appendChild(card);
     });
