@@ -1,4 +1,5 @@
 import { gitlabAPI } from './api.js';
+import { fetchCicdSources, cicdRows, cicdTableHtml } from './cicd-variables.js';
 import { byId, escapeHtml } from './dom.js';
 
 // CONFIG is a runtime global provided by public/config.js.
@@ -26,6 +27,8 @@ export async function showProjectInfo(project) {
             gitlabAPI(`/projects/${project.id}/repository/commits?per_page=10`)
         ]);
         renderProjectInfo(details, pipelines[0] || null, branches, commits);
+        // Loaded separately: it needs Maintainer access and must not fail the page.
+        loadCicdVariables(details);
     } catch (error) {
         byId('infoLoading').style.display = 'none';
         const errorEl = byId('infoError');
@@ -133,4 +136,19 @@ function statusIcon(value) {
     return value
         ? '<i class="green check circle icon"></i>'
         : '<i class="red times circle icon"></i>';
+}
+
+// Guards against a slow response for a previously shown project.
+let cicdRequest = 0;
+
+// Lists the CI/CD variables that apply to a project: its own and those of every
+// ancestor group, with the level each comes from.
+async function loadCicdVariables(project) {
+    const el = byId('infoCicdVariables');
+    const request = ++cicdRequest;
+    el.innerHTML = '<span class="ui grey tiny label">Loading variables...</span>';
+
+    const results = await fetchCicdSources(project);
+    if (request !== cicdRequest) return;
+    el.innerHTML = cicdTableHtml(results, cicdRows(results));
 }

@@ -1,49 +1,20 @@
-import { byId, escapeHtml, selectCard } from './dom.js';
 import { store } from './storage.js';
 import { toProjectData } from './project-search.js';
 
-// The "Recent projects" shortcuts on the Pipeline tab (last 3 projects used).
+// Storage for the recently used projects (last 3). The Pipeline tab's project
+// list shows them while the search box is empty.
 
-let onSelect = () => {};
-
-// `handlers.onSelect(project)` is called when a recent project is clicked.
-export function initRecentProjects(handlers) {
-    onSelect = handlers.onSelect;
+// Listeners are told when the list changes (see projects.js).
+const listeners = [];
+export function onRecentProjectsChange(listener) {
+    listeners.push(listener);
 }
 
 export function loadRecentProjects() {
-    const recentSection = byId('recentProjectsSection');
-    const recentList = byId('recentProjectsList');
-    const recent = getRecentProjects();
-
-    if (recent.length === 0) {
-        recentSection.style.display = 'none';
-        return;
-    }
-
-    recentSection.style.display = 'block';
-    recentList.innerHTML = '';
-
-    recent.forEach(project => {
-        const card = document.createElement('div');
-        card.className = 'recent-project-card';
-        card.dataset.projectId = project.id;
-        card.innerHTML = `
-            <div class="project-name">${escapeHtml(project.name)}</div>
-            <div class="project-path">${escapeHtml(project.path_with_namespace || '')}</div>
-        `;
-        card.addEventListener('click', () => {
-            onSelect(project);
-            // onSelect re-renders this list (the project moves to the front),
-            // so highlight the new card, not the one that was clicked.
-            const current = recentList.querySelector(`[data-project-id="${CSS.escape(String(project.id))}"]`);
-            if (current) selectCard(current);
-        });
-        recentList.appendChild(card);
-    });
+    listeners.forEach(listener => listener());
 }
 
-function getRecentProjects() {
+export function getRecentProjects() {
     const recent = store.get('recentProjects', []);
     return Array.isArray(recent) ? recent : [];
 }

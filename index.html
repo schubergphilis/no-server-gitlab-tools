@@ -133,14 +133,6 @@
         <!-- Pipeline Tab -->
         <div class="ui bottom attached tab segment" data-tab="pipeline">
 
-            <!-- Recent Projects -->
-            <div id="recentProjectsSection" style="display: none;">
-                <div class="ui segment">
-                    <h4 class="ui header" style="margin: 0;">Recent Projects</h4>
-                    <div id="recentProjectsList" class="recent-projects-list" style="margin-top: 0.75rem;"></div>
-                </div>
-            </div>
-
             <!-- Project Selection -->
             <div class="ui segment">
                 <h4 class="ui header">Select Project</h4>
@@ -215,6 +207,18 @@
                 <div class="actions">
                     <div class="ui cancel button">Cancel</div>
                     <div id="catalogAddButton" class="ui primary disabled button">Add variable</div>
+                </div>
+            </div>
+
+            <!-- Calculated variables modal -->
+            <div id="calcVarsModal" class="ui large modal">
+                <div class="header">Calculated variables</div>
+                <div class="scrolling content">
+                    <p class="field-hint" style="margin-top: 0;">CI/CD variables of the project and its groups, overridden by the variables passed with this pipeline.</p>
+                    <div id="calcVarsBody"></div>
+                </div>
+                <div class="actions">
+                    <div class="ui cancel button">Close</div>
                 </div>
             </div>
 
@@ -366,6 +370,7 @@
                             Open settings <i class="external link icon"></i>
                         </a>
                     </div>
+                    <div id="infoCicdVariables" class="info-cicd-variables"></div>
                     <div class="section-header info-row">
                         <span>CI/CD Enabled</span>
                         <span id="infoCicdEnabled"></span>

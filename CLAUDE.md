@@ -29,8 +29,8 @@ npm run preview  # serve the built dist/ locally
 - `src/state.js` — The single shared `state` object. `src/dom.js` — DOM helpers, `escapeHtml`. `src/ui.js` — tab switching.
 - **Auth and storage:** `auth.js` (login page, PAT flow, calls `onLogin`/`onLogout`), `oauth.js` (OAuth PKCE and token refresh), `user-badge.js`, `crypto.js` (token obfuscation), `storage.js` (the single `localStorage` key, legacy migration, import/export), `migrate.js` (the Migrate/Export storage UI).
 - **API:** `api.js` — `gitlabRequest` (the only place that builds a request), `gitlabAPI`, `gitlabAPIAll`, `parseApiError`.
-- **Projects:** `projects.js` (wires selection), `project-search.js`, `recent-projects.js`, `project-info.js` (Project Info tab).
-- **Pipeline tab:** `pipeline.js` (wires the parts, `openProject`), `branches.js`, `variables.js` (editor + option buttons), `option-values.js` (`function:` resolver), `variable-maps.js`, `catalog.js`, `project-vars.js` (saved variables per project), `launch.js` (trigger + CI/CD variable injection), `pipeline-status.js` (status polling).
+- **Projects:** `projects.js` (wires selection), `project-search.js`, `recent-projects.js`, `project-info.js` (Project Info tab), `cicd-variables.js` (fetch/render project + group CI/CD variables, shared with the modal).
+- **Pipeline tab:** `pipeline.js` (wires the parts, `openProject`), `branches.js`, `variables.js` (editor + option buttons), `option-values.js` (`function:` resolver), `variable-maps.js`, `catalog.js`, `project-vars.js` (saved variables per project), `launch.js` (trigger + CI/CD variable injection), `calculated-variables.js` ("Calculated variables" modal on a launch result), `pipeline-status.js` (status polling).
 - **Tools:** `tools-json.js`, `tools-base64.js`, `tools-cert.js`, with `editors.js` (CodeMirror setup).
 - `src/vendor.js`, `src/jquery-setup.js` — expose npm libraries as the globals the code expects. `src/styles.scss` — dark theme styles.
 - `dist/` — Build output (gitignored); what gets deployed.

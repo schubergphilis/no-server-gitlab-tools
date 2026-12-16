@@ -302,23 +302,36 @@ code {
     overflow-y: auto;
     margin-top: 1rem;
 
-    /* Scrollbar styling for project list */
+    /* High-contrast scrollbar so users can see there is more to scroll to */
+    padding-right: 0.5rem;
+
     &::-webkit-scrollbar {
-        width: 8px;
+        width: 12px;
     }
 
     &::-webkit-scrollbar-track {
-        background: var(--bg);
-        border-radius: 4px;
+        background: var(--bg-input);
+        border: 1px solid var(--border);
+        border-radius: 6px;
     }
 
     &::-webkit-scrollbar-thumb {
-        background: var(--border-strong);
-        border-radius: 4px;
+        background: var(--text-muted);
+        border-radius: 6px;
+        border: 2px solid var(--bg-input);
 
         &:hover {
-            background: var(--text-muted);
+            background: var(--accent);
         }
+    }
+}
+
+/* Firefox has no ::-webkit-scrollbar; the standard properties would override
+   the rules above in Chrome, so only apply them where those are unsupported. */
+@supports not selector(::-webkit-scrollbar) {
+    .project-list {
+        scrollbar-width: auto;
+        scrollbar-color: var(--text-muted) var(--bg-input);
     }
 }
 
@@ -349,6 +362,55 @@ code {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
+    gap: 0.5rem;
+
+    > div:first-child {
+        min-width: 0;
+    }
+}
+
+/* Project lists: compact cards, 2 per row on wide screens */
+#projectList,
+#infoProjectList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+    align-content: start;
+
+    > p {
+        grid-column: 1 / -1;
+        margin: 0.25rem 0;
+    }
+
+    .project-card {
+        margin-bottom: 0;
+        padding: 0.6rem 0.8rem;
+
+        &:hover {
+            transform: none;
+        }
+    }
+
+    .project-name,
+    .project-path {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .project-name {
+        font-size: 0.95rem;
+        margin-bottom: 0.1rem;
+    }
+
+    .project-path {
+        font-size: 0.78rem;
+        margin-bottom: 0;
+    }
+}
+
+@media screen and (max-width: 700px) {
+    #projectList, #infoProjectList { grid-template-columns: minmax(0, 1fr); }
 }
 
 .project-name {
@@ -362,11 +424,6 @@ code {
     font-size: 0.85rem;
     color: var(--text-muted);
     margin-bottom: 0.15rem;
-}
-
-.project-id {
-    font-size: 0.8rem;
-    color: var(--text-dim);
 }
 
 /* Variable row layout */
@@ -547,6 +604,48 @@ code {
     white-space: nowrap;
 }
 
+.info-cicd-variables {
+    margin: 0.25rem 0 0.75rem;
+}
+
+.ui.table.info-cicd-table {
+    background: transparent !important;
+    color: var(--text) !important;
+    border: 1px solid var(--border) !important;
+
+    thead th {
+        background: transparent !important;
+        color: var(--text-muted) !important;
+        border-color: var(--border) !important;
+    }
+
+    tbody tr,
+    tbody td {
+        background: transparent !important;
+        color: var(--text) !important;
+        border-color: var(--border) !important;
+    }
+
+    /* Further environments of the same key: no divider, so they read as a group */
+    tbody tr.info-cicd-continued td {
+        border-top: 0 !important;
+    }
+
+    tbody tr:hover td {
+        background: var(--bg-hover) !important;
+    }
+
+    code {
+        background: transparent;
+        color: var(--text);
+        padding: 0;
+    }
+}
+
+.info-cicd-value {
+    word-break: break-all;
+}
+
 .info-list-divider {
     height: 1px;
     background: var(--border);
@@ -650,54 +749,10 @@ code {
     display: contents;
 }
 
-/* Recent Projects */
-.recent-projects-list {
-    display: flex;
-    gap: 0.75rem;
-    flex-wrap: wrap;
-}
-
-.recent-project-card {
-    cursor: pointer;
-    transition: all 0.2s ease;
-    padding: 0.75rem 1rem;
-    border: 2px solid var(--border);
-    border-radius: 6px;
-    background-color: var(--bg-input);
-    flex: 1;
-    min-width: 200px;
-
-    &:hover {
-        background-color: var(--bg-hover);
-        border-color: var(--accent);
-        transform: translateY(-2px);
-        box-shadow: $shadow-accent;
-    }
-
-    &.is-selected {
-        background-color: var(--bg-selected);
-        border-color: var(--accent);
-        box-shadow: $shadow-accent;
-    }
-
-    .project-name {
-        font-size: 0.95rem;
-        margin-bottom: 0.15rem;
-    }
-}
-
 /* Responsive adjustments */
 @media screen and (max-width: 768px) {
     .project-name {
         font-size: 0.9rem;
-    }
-
-    .recent-projects-list {
-        flex-direction: column;
-    }
-
-    .recent-project-card {
-        min-width: 100%;
     }
 
     .variable-row {
@@ -857,7 +912,8 @@ code {
     color: var(--text-dim);
 }
 
-#catalogModal {
+#catalogModal,
+#calcVarsModal {
     background: var(--bg-elevated);
     color: var(--text);
 

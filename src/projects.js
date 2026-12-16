@@ -1,23 +1,23 @@
 import { byId } from './dom.js';
 import { makeProjectSearchHandler } from './project-search.js';
-import { initRecentProjects, addToRecentProjects } from './recent-projects.js';
+import { getRecentProjects, onRecentProjectsChange, addToRecentProjects } from './recent-projects.js';
 import { showProjectInfo } from './project-info.js';
 import { openProject } from './pipeline.js';
 
 // Project selection for the Pipeline and Project Info tabs: wires the two
-// search boxes and the recent-projects list to what happens on selection.
+// search boxes to what happens on selection. The Pipeline tab's list shows the
+// recent projects while the search box is empty.
 
 export function initProjects() {
-    initRecentProjects({ onSelect: selectProject });
-
-    byId('projectSearch').addEventListener('input',
-        makeProjectSearchHandler(
-            byId('projectSearch'),
-            byId('projectSearchWrapper'),
-            byId('projectList'),
-            selectProject
-        )
+    const pipelineSearch = makeProjectSearchHandler(
+        byId('projectSearch'),
+        byId('projectSearchWrapper'),
+        byId('projectList'),
+        selectProject,
+        { getIdleProjects: getRecentProjects }
     );
+    byId('projectSearch').addEventListener('input', pipelineSearch);
+    onRecentProjectsChange(pipelineSearch.refreshIdle);
 
     byId('infoProjectSearch').addEventListener('input',
         makeProjectSearchHandler(

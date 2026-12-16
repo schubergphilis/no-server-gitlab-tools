@@ -1,6 +1,6 @@
 import { gitlabAPI } from './api.js';
 import { escapeHtml, selectCard } from './dom.js';
-import { hasApplicableVariableMaps } from './variable-maps.js';
+import { loadProjectVariables } from './project-vars.js';
 
 // Project lookup box: accepts a GitLab URL, a numeric ID or a search term and
 // lists matching projects as clickable cards.
@@ -10,22 +10,43 @@ export function toProjectData(project) {
     return {
         id: project.id,
         name: project.name,
-        path_with_namespace: project.path_with_namespace,
-        isConfigured: hasApplicableVariableMaps(project)
+        path_with_namespace: project.path_with_namespace
     };
 }
 
 // Builds a reusable input → project-list search handler.
 // Manages its own debounce timeout and renders results into listEl.
 // onSelect(project) is called when the user clicks a result card.
-export function makeProjectSearchHandler(inputEl, wrapperEl, listEl, onSelect) {
+// options.getIdleProjects (optional) returns the projects to list while there
+// is no search term (e.g. recent projects); without it a hint is shown.
+// The returned handler has a refreshIdle() method to re-render that list.
+export function makeProjectSearchHandler(inputEl, wrapperEl, listEl, onSelect, options = {}) {
+    const { getIdleProjects } = options;
     let timeout = null;
+    let selectedId = null;
 
     function showHint() {
-        listEl.innerHTML = '<p class="field-hint">Enter a GitLab URL, Project ID, or search term above</p>';
+        const idle = getIdleProjects ? getIdleProjects() : [];
+        if (idle.length > 0) {
+            render(idle, 'Recent projects', { autoSelect: false });
+        } else {
+            listEl.innerHTML = '<p class="field-hint">Enter a GitLab URL, Project ID, or search term above</p>';
+        }
     }
 
-    function render(projects, heading) {
+    // Keeps the list at most 9 cards (5 rows when 2 per row) tall; further cards scroll.
+    function limitHeight() {
+        const cards = listEl.querySelectorAll('.project-card');
+        if (cards.length <= 9) {
+            listEl.style.maxHeight = 'none';
+            return;
+        }
+        const height = cards[8].getBoundingClientRect().bottom - listEl.getBoundingClientRect().top;
+        // 0 when the tab is hidden; fall back to the stylesheet's max-height.
+        listEl.style.maxHeight = height > 0 ? `${Math.ceil(height)}px` : '';
+    }
+
+    function render(projects, heading, { autoSelect = true } = {}) {
         listEl.innerHTML = '';
 
         if (heading) {
@@ -43,7 +64,9 @@ export function makeProjectSearchHandler(inputEl, wrapperEl, listEl, onSelect) {
         projects.forEach(project => {
             const card = document.createElement('div');
             card.className = 'project-card';
-            const badge = project.isConfigured
+            if (String(project.id) === String(selectedId)) card.classList.add('is-selected');
+            // "Configured": variables were saved for this project after a launch.
+            const badge = loadProjectVariables(project.id)
                 ? '<span class="ui tiny blue basic label">Configured</span>'
                 : '';
             card.innerHTML = `
@@ -51,19 +74,22 @@ export function makeProjectSearchHandler(inputEl, wrapperEl, listEl, onSelect) {
                     <div>
                         <div class="project-name">${escapeHtml(project.name)}</div>
                         <div class="project-path">${escapeHtml(project.path_with_namespace || '')}</div>
-                        <div class="project-id">ID: ${escapeHtml(project.id)}</div>
                     </div>
                     ${badge}
                 </div>
             `;
             card.addEventListener('click', () => {
+                selectedId = project.id;
                 selectCard(card);
                 onSelect(project);
             });
             listEl.appendChild(card);
         });
 
-        if (projects.length === 1) {
+        limitHeight();
+
+        if (autoSelect && projects.length === 1) {
+            selectedId = projects[0].id;
             listEl.querySelector('.project-card').classList.add('is-selected');
             onSelect(projects[0]);
         }
@@ -105,5 +131,11 @@ export function makeProjectSearchHandler(inputEl, wrapperEl, listEl, onSelect) {
     }
 
     showHint();
-    return (event) => search(event.target.value.trim());
+
+    const handler = (event) => search(event.target.value.trim());
+    // Re-render the idle list (recent projects) unless a search is showing.
+    handler.refreshIdle = () => {
+        if (inputEl.value.trim().length < 3) showHint();
+    };
+    return handler;
 }

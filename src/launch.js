@@ -3,6 +3,7 @@ import { byId, on, escapeHtml } from './dom.js';
 import { gitlabRequest, parseApiError } from './api.js';
 import { saveProjectVariables } from './project-vars.js';
 import { markEntryStale, startPipelinePolling } from './pipeline-status.js';
+import { openCalculatedVariables } from './calculated-variables.js';
 
 // Launching a pipeline: sends the variables (some optionally injected as
 // temporary project CI/CD variables), then shows a result card that follows
@@ -56,7 +57,7 @@ async function triggerPipeline() {
         triggerButton.classList.remove('loading');
         triggerButton.disabled = false;
 
-        const entry = showLaunchResult(pipelineResult, pipelineData, passedVariables, createdCicdKeys);
+        const entry = showLaunchResult(pipelineResult, pipelineData, passedVariables, createdCicdKeys, state.selectedProject);
         startPipelinePolling(entry, projectId, pipelineData.id);
 
     } catch (error) {
@@ -117,7 +118,7 @@ async function removeCicdVariables(projectId, keys) {
 // newest launch; markEntryStale() collapses it when a newer one arrives.
 function renderPassedVariables(variables) {
     if (variables.length === 0) {
-        return '<p class="pipeline-vars-empty">No variables passed.</p>';
+        return '<p class="pipeline-vars-empty">No additional variables passed.</p>';
     }
     const rows = variables.map(({ key, value, viaCicd }) => `
         <tr>
@@ -132,7 +133,7 @@ function renderPassedVariables(variables) {
 }
 
 // Adds the result card for a launched pipeline; older cards collapse.
-function showLaunchResult(pipelineResult, pipelineData, passedVariables, createdCicdKeys) {
+function showLaunchResult(pipelineResult, pipelineData, passedVariables, createdCicdKeys, project) {
     pipelineResult.style.display = 'block';
     pipelineResult.querySelectorAll('.pipeline-entry').forEach(el => markEntryStale(el));
     const entry = document.createElement('div');
@@ -157,9 +158,15 @@ function showLaunchResult(pipelineResult, pipelineData, passedVariables, created
                     <i class="stop icon"></i>
                     Cancel Pipeline
                 </button>
+                <button class="ui small basic button pipeline-calc-vars-btn">
+                    <i class="calculator icon"></i>
+                    Calculated variables
+                </button>
             </div>
         </div>
     `;
+    entry.querySelector('.pipeline-calc-vars-btn').addEventListener('click',
+        () => openCalculatedVariables(project, passedVariables));
     pipelineResult.prepend(entry);
     entry.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return entry;
