@@ -13,14 +13,14 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "codemirror": "5.65.16",
-    "fomantic-ui-css": "2.9.3",
-    "jquery": "3.6.4",
-    "js-base64": "3.7.7",
-    "node-forge": "^1.4.0"
+    "codemirror": "5.65.21",
+    "fomantic-ui-css": "2.9.4",
+    "jquery": "3.8.0",
+    "js-base64": "3.9.11",
+    "node-forge": "^1.4.5"
   },
   "devDependencies": {
-    "sass": "^1.101.0",
-    "vite": "^8.4.3"
+    "sass": "^1.109.0",
+    "vite": "^8.4.4"
   }
 }
